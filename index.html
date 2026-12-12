@@ -1465,50 +1465,146 @@ body.text-lg .mat-item .btn,body.text-xl .mat-item .btn{width:100%}
   .mv-art svg{max-height:190px}
 }
 
+/* =========================================================================
+   13. 첫 화면 단순화 — 사진 한 장 · 역할별 분리 창
+   ========================================================================= */
+.app-header[hidden]{display:none}
+body.win-home{background:#0e2b2b}
+body.win-home main{max-width:none;padding:0}
+body.win-home .view{gap:0}
+
+.landing{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 20px 88px;text-align:center;
+}
+.landing-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;z-index:-3}
+.landing-shade{
+  position:absolute;inset:0;z-index:-2;
+  background:
+    radial-gradient(115% 78% at 50% 42%,rgba(9,32,32,.46) 0%,rgba(9,32,32,.18) 52%,rgba(9,32,32,.40) 100%),
+    linear-gradient(180deg,rgba(255,255,255,.40) 0%,rgba(255,255,255,0) 24%,rgba(9,32,32,.10) 58%,rgba(9,32,32,.66) 100%);
+}
+.landing-body{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:760px;animation:landRise .7s cubic-bezier(.2,.7,.2,1) both}
+.landing-logo{display:inline-flex;align-items:center;background:rgba(255,255,255,.94);border-radius:999px;padding:7px 18px 7px 9px;box-shadow:0 14px 30px rgba(6,26,26,.22)}
+.landing-line{font-size:clamp(20px,3.1vw,32px);line-height:1.34;font-weight:800;letter-spacing:-.02em;color:#fff;word-break:keep-all;text-shadow:0 2px 18px rgba(6,26,26,.42)}
+.landing-cta{
+  appearance:none;border:0;cursor:pointer;
+  min-height:68px;width:min(100%,360px);padding:0 44px;
+  border-radius:999px;font-family:inherit;font-size:21px;font-weight:800;letter-spacing:-.01em;color:#0b3b38;
+  background:linear-gradient(135deg,#d7ef6a,#28b5ad);
+  box-shadow:0 18px 36px rgba(9,60,58,.35),inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.landing-cta:hover{transform:translateY(-2px);box-shadow:0 22px 44px rgba(9,60,58,.4)}
+.landing-cta:active{transform:none}
+.landing-staff{
+  position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+}
+.landing-mini{
+  appearance:none;background:none;border:0;cursor:pointer;font-family:inherit;
+  color:rgba(255,255,255,.70);font-size:12.5px;font-weight:600;letter-spacing:.01em;
+  padding:10px 4px;min-height:40px;text-decoration:none;border-radius:8px;
+}
+.landing-mini:hover,.landing-mini:focus-visible{color:#fff;text-decoration:underline}
+.landing-dot{color:rgba(255,255,255,.38);font-size:12.5px}
+@keyframes landRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .landing-body{animation:none}
+  .landing-cta{transition:none}
+}
+@media (max-width:760px){
+  .landing{justify-content:flex-start;padding-top:max(13vh,78px);padding-bottom:76px}
+  .landing-body{gap:14px}
+  .landing-logo{padding:6px 14px 6px 8px}
+  .landing-line{font-size:19px;max-width:18ch}
+  .landing-cta{min-height:64px;width:min(100%,330px);font-size:20px;padding:0 32px}
+}
+
+/* 창 상단 바 — 창 이름 + 사용자 + 홈으로 */
+.app-header .header-inner{padding:10px 16px}
+.win-who{display:flex;flex-direction:column;line-height:1.3;font-size:14px;font-weight:800;color:var(--text)}
+.win-who span{font-size:11.5px;font-weight:600;color:var(--muted);font-weight:600}
+.demo-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.demo-tools[hidden]{display:none}
+.header-controls .select-sm{min-height:38px;font-size:12.5px;min-width:96px;width:auto}
+#admin-tabs .tabbar-inner{padding:0 8px}
+.win-tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;
+  color:#0b4f4b;background:rgba(40,181,173,.16);border:1px solid rgba(31,168,161,.28);border-radius:999px;padding:3px 10px}
+
+/* 기업교육 강사 창 — 이름 + 이메일 입장 */
+.gate-wrap{max-width:520px;margin:clamp(10px,6vh,56px) auto 20px;width:100%;padding:0 2px}
+.gate-card{background:#fff;border:1px solid var(--stroke);border-radius:22px;box-shadow:var(--shadow);padding:clamp(20px,3vw,30px);display:flex;flex-direction:column;gap:12px}
+.gate-card h1{font-size:clamp(22px,3vw,27px);font-weight:800;letter-spacing:-.02em}
+.gate-lead{font-size:14.5px;color:var(--text-dim);line-height:1.6}
+.gate-card .field{display:flex;flex-direction:column;gap:6px}
+.gate-card label{font-size:14px;font-weight:800;color:var(--text)}
+.gate-card .input{min-height:56px;font-size:17px}
+.gate-card .btn{min-height:56px;font-size:17px}
+.gate-alt{font-size:13.5px;color:var(--muted)}
+.gate-alt a{font-weight:800;color:var(--brand-teal)}
+.ins-window{display:flex;flex-direction:column;gap:16px}
+
+/* 교육생 입장 — 강의 목록 · 입장 코드 안내 */
+.hall-codes{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto;padding-right:2px}
+.hall-code-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--stroke);border-radius:12px;padding:9px 11px;background:#fff}
+.hall-code-row .grow{min-width:0;flex:1 1 140px}
+.hall-code-row .t{display:block;font-size:13.5px;font-weight:800;color:var(--text)}
+.hall-code-row .m{display:block;font-size:11.5px;color:var(--muted)}
+.hall-code-row .code{font-size:16px;font-weight:800;letter-spacing:.14em;color:#0b4f4b;background:rgba(40,181,173,.14);border-radius:8px;padding:4px 9px}
+.hall-code-row .btn{min-height:40px}
+.week-item .code-chip{font-size:11px;font-weight:800;color:#0b4f4b;background:rgba(40,181,173,.14);border-radius:999px;padding:2px 8px;letter-spacing:.06em}
+@media (max-width:760px){ .win-who{display:none} }
+
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 바로가기</a>
 
-<header class="app-header">
+<header class="app-header" id="app-header" hidden>
   <div class="header-inner">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" width="42" height="42" focusable="false"><defs><linearGradient id="brandg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8e33c"/><stop offset="1" stop-color="#28b5ad"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#brandg)"/><path d="M12 48C14.5 34 18 19.5 22.5 19.5C25 19.5 26 27 26.5 35L27 41L29 21.5C30 17.5 32 17 34.5 17C37 17 38 24 38.4 33L38.8 39L43 25C45 19 47.5 15.5 51 17" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 64 64" width="40" height="40" focusable="false"><defs><linearGradient id="brandg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8e33c"/><stop offset="1" stop-color="#28b5ad"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#brandg)"/><path d="M12 48C14.5 34 18 19.5 22.5 19.5C25 19.5 26 27 26.5 35L27 41L29 21.5C30 17.5 32 17 34.5 17C37 17 38 24 38.4 33L38.8 39L43 25C45 19 47.5 15.5 51 17" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </span>
       <span class="brand-text">
-        <strong>메티스경영연구소</strong>
-        <span class="brand-sub">Metis Lab · 기업교육 운영 포털</span>
+        <strong id="win-title">관리자 창</strong>
+        <span class="brand-sub" id="win-sub">Metis Lab · 전체 운영 관리</span>
       </span>
     </div>
 
     <div class="header-controls">
-      <span id="data-badge" class="badge badge-demo" role="status" aria-live="polite">○ 데모 데이터</span>
+      <span class="win-who" id="win-who" hidden></span>
 
-      <label class="sr-only" for="role-select">역할 선택</label>
-      <select id="role-select" class="select" aria-label="역할 선택" title="역할">
-        <option value="admin">관리자</option>
-        <option value="lead">주강사</option>
-        <option value="assistant">보조강사</option>
-        <option value="manager">교육담당자</option>
-        <option value="student">교육생</option>
-      </select>
+      <span class="demo-tools" id="demo-tools">
+        <span id="data-badge" class="badge badge-demo" role="status" aria-live="polite">○ 데모 데이터</span>
+        <label class="sr-only" for="role-select">데모 역할 선택</label>
+        <select id="role-select" class="select select-sm" aria-label="데모 역할 선택" title="데모 역할">
+          <option value="admin">관리자</option>
+          <option value="lead">주강사</option>
+          <option value="assistant">보조강사</option>
+          <option value="manager">교육담당자</option>
+          <option value="student">교육생</option>
+        </select>
 
-      <label class="sr-only" for="user-select">현재 사용자 선택</label>
-      <select id="user-select" class="select" aria-label="현재 사용자 선택" title="현재 사용자"></select>
+        <label class="sr-only" for="user-select">데모 사용자 선택</label>
+        <select id="user-select" class="select select-sm" aria-label="데모 사용자 선택" title="데모 사용자"></select>
 
-      <button id="sync-btn" class="btn btn-primary" type="button">동기화</button>
+        <button id="sync-btn" class="btn btn-primary btn-sm" type="button">동기화</button>
+      </span>
+
+      <button id="win-home-btn" class="btn btn-ghost btn-sm" type="button" data-action="win-home">홈으로</button>
     </div>
   </div>
 
-  <nav class="tabbar" aria-label="주요 화면">
+  <nav class="tabbar" id="admin-tabs" aria-label="관리자 창 화면" hidden>
     <div class="tabbar-inner" role="tablist">
-      <button class="tab" type="button" role="tab" data-tab="home" aria-selected="true" aria-controls="view-home" id="tab-home">홈</button>
-      <button class="tab" type="button" role="tab" data-tab="dashboard" aria-selected="false" aria-controls="view-dashboard" id="tab-dashboard">대시보드</button>
+      <button class="tab" type="button" role="tab" data-tab="dashboard" aria-selected="true" aria-controls="view-dashboard" id="tab-dashboard">대시보드</button>
       <button class="tab" type="button" role="tab" data-tab="courses" aria-selected="false" aria-controls="view-courses" id="tab-courses">교육 목록</button>
       <button class="tab" type="button" role="tab" data-tab="assignments" aria-selected="false" aria-controls="view-assignments" id="tab-assignments">강사 · 영수증</button>
       <button class="tab" type="button" role="tab" data-tab="room" aria-selected="false" aria-controls="view-room" id="tab-room">3D 공간</button>
-      <button class="tab" type="button" role="tab" data-tab="enter" aria-selected="false" aria-controls="hall-screen" id="tab-enter">교육생 입장</button>
       <button class="tab" type="button" role="tab" data-tab="instructor" aria-selected="false" aria-controls="view-instructor" id="tab-instructor">강사 등록</button>
       <button class="tab" type="button" role="tab" data-tab="voice" aria-selected="false" aria-controls="view-voice" id="tab-voice">음성 브리핑</button>
       <button class="tab" type="button" role="tab" data-tab="settings" aria-selected="false" aria-controls="view-settings" id="tab-settings">설정 · 보안</button>
@@ -1554,6 +1650,12 @@ body.text-lg .mat-item .btn,body.text-xl .mat-item .btn{width:100%}
           <p class="card-note" style="margin-top:10px" id="hall-note"></p>
         </div>
         <div class="hall-card">
+          <div class="card-head" style="margin-bottom:10px"><h2>강의 목록 · 입장 코드</h2><span class="spacer"></span>
+            <span class="badge badge-info" id="hall-code-count">0개</span></div>
+          <div class="hall-codes" id="hall-codes"></div>
+          <p class="card-note" style="margin-top:10px">강사가 내 스케줄에서 일정을 등록하면 이 목록에 바로 나타납니다.</p>
+        </div>
+        <div class="hall-card">
           <h3 class="section-title">입장 안내</h3>
           <div class="checklist">
             <div class="check-item"><span class="ck ok">1</span><div><strong>입장 코드</strong><div class="ck-note">과정을 등록한 관리자·담당자가 과정별 4자리 코드를 발급합니다. 코드가 맞아야 입장됩니다.</div></div></div>
@@ -1568,8 +1670,16 @@ body.text-lg .mat-item .btn,body.text-xl .mat-item .btn{width:100%}
 <div class="hall-fade" id="hall-fade"></div>
 
 <main id="main">
-  <!-- 공개 홈 (첫 화면) -->
-  <section class="view" id="view-home" data-view="home" role="tabpanel" aria-labelledby="tab-home" tabindex="-1"></section>
+  <!-- 공개 첫 화면 — 교육 현장 사진 한 장 (메뉴·탭 없음) -->
+  <section class="view" id="view-home" data-view="home" aria-label="메티스경영연구소 첫 화면" tabindex="-1"></section>
+
+  <!-- 기업교육 강사 창 — 이름·이메일 입장 -->
+  <section class="view" id="view-ins-gate" data-view="ins-gate" aria-label="기업교육 강사 창 입장" tabindex="-1" hidden></section>
+
+  <!-- 기업교육 강사 창 — 내 스케줄 캘린더 -->
+  <section class="view" id="view-ins-home" data-view="ins-home" aria-label="기업교육 강사 창" tabindex="-1" hidden>
+    <div class="ins-window" id="ins-home-body"></div>
+  </section>
 
   <!-- 대시보드 -->
   <section class="view" id="view-dashboard" data-view="dashboard" role="tabpanel" aria-labelledby="tab-dashboard" tabindex="-1">
@@ -1794,6 +1904,7 @@ body.text-lg .mat-item .btn,body.text-xl .mat-item .btn{width:100%}
     </div>
     <div class="card" id="settings-matrix"></div>
     <div class="card" id="settings-api"></div>
+    <div class="card" id="settings-about"></div>
   </section>
 </main>
 
@@ -1963,8 +2074,16 @@ var DEMO = {
   ],
   instructors: [
     {
+      /* 대표 강사 계정 — 2027 국가공무원인재개발원 1~10기 담당. 휴대폰·계좌는 넣지 않습니다. */
+      id: 'IN-HWAJA', name: '이화자', role: '주강사', phone: '',
+      email: 'ee7979@metislab.co.kr', org: '메티스경영연구소', field: '리더십 · 조직문화 · 기업교육', years: 20,
+      intro: '메티스경영연구소 대표. 기업·공공기관 교육과정을 설계하고 운영합니다.',
+      bank: '', account: '', holder: '',
+      registeredAt: '2026-11-15T09:00', publicProfile: true
+    },
+    {
       id: 'IN-KIM', name: '김주현', role: '주강사', phone: '010-0000-0001',
-      email: 'juhyun.kim@example.com', org: '프리랜서', field: '리더십 · 조직문화', years: 12,
+      email: 'kim@metis.demo', org: '프리랜서', field: '리더십 · 조직문화', years: 12,
       intro: '현장 언어로 리더십을 풀어내는 강사입니다.',
       bank: '국민은행', account: '110-0000-0001', holder: '김주현',
       registeredAt: '2026-11-20T09:00', publicProfile: true
@@ -2176,7 +2295,7 @@ var DEMO = {
 /* 현재 사용자 목록 — 역할 전환 시 선택 */
 var USERS = {
   admin: [{ id: 'admin-1', name: '운영 관리자' }],
-  lead: [{ id: 'IN-KIM', name: '김주현' }, { id: 'IN-LEE', name: '이도연' }],
+  lead: [{ id: 'IN-KIM', name: '김주현' }, { id: 'IN-LEE', name: '이도연' }, { id: 'IN-HWAJA', name: '이화자' }],
   assistant: [{ id: 'IN-PARK', name: '박서연' }, { id: 'IN-CHOI', name: '최민수' }],
   manager: [{ id: 'MG-A', name: '정하늘 (A사)' }, { id: 'MG-B', name: '오세훈 (B사)' }, { id: 'MG-C', name: '한지우 (C사)' }],
   student: [{ id: 'ST-1', name: '교육생 (체험)' }]
@@ -2221,6 +2340,56 @@ var USERS = {
     DEMO.assignments.push({
       id: 'AS-DEMO-' + r.n, courseId: cid, sessionId: sid,
       instructorId: r.ins, instructorName: r.name, role: '주강사',
+      receiptStatus: '미제출', submittedAt: '', receiptCount: 0, reviewNote: '',
+      payConfirmed: false, payDate: '', payBy: ''
+    });
+  });
+})();
+
+
+/* 2027년 국가공무원인재개발원 교육과정 — 1~10기 (사용자 요청으로 기본 데이터에 등록).
+ * 2일 일정이라 시작일·종료일 모두 캘린더에 표시됩니다. 시간은 09:00~18:00 기본값(수정 가능).
+ * 강사는 대표 계정(이화자 / ee7979@metislab.co.kr)으로 배정합니다. */
+(function seedGov2027() {
+  var CLIENT = '국가공무원인재개발원';
+  var TITLE = '생성형 AI';
+  var CID = 'CO-GOV-2027';
+  var rounds = [
+    [1, '2027-02-15', '2027-02-16', '과천'],
+    [2, '2027-03-22', '2027-03-23', '과천'],
+    [3, '2027-04-12', '2027-04-13', '진천'],
+    [4, '2027-05-17', '2027-05-18', '진천'],
+    [5, '2027-06-08', '2027-06-09', '진천'],
+    [6, '2027-07-12', '2027-07-13', '진천'],
+    [7, '2027-08-02', '2027-08-03', '과천'],
+    [8, '2027-09-27', '2027-09-28', '진천'],
+    [9, '2027-10-18', '2027-10-19', '진천'],
+    [10, '2027-12-02', '2027-12-03', '과천']
+  ];
+  DEMO.clients.push({ id: 'CL-GOV', name: CLIENT });
+  DEMO.courses.push({
+    id: CID, title: TITLE, client: CLIENT, clientId: 'CL-GOV',
+    start: '2027-02-15T09:00', end: '2027-12-03T19:00',
+    status: '확정', visibility: '공개',
+    location: '국가공무원인재개발원 과천 · 진천', manager: '이화자', managerId: '',
+    note: '2027년 10개 차수 · 09:00~19:00', managerEmail: 'ee7979@metislab.co.kr',
+    roomName: '국가공무원인재개발원 2027'
+  });
+  rounds.forEach(function (r) {
+    var n = r[0];
+    var sid = 'S-CO-GOV-2027-' + n;
+    var place = CLIENT + ' ' + r[3];
+    DEMO.sessions.push({
+      id: sid, courseId: CID, round: n,
+      start: r[1] + 'T09:00', end: r[2] + 'T19:00',
+      location: place,
+      roomName: TITLE + ' ' + n + '기', roomCode: String(7100 + n),
+      shareToken: 'gov2027r' + n, managerEmail: 'ee7979@metislab.co.kr',
+      status: '확정', note: ''
+    });
+    DEMO.assignments.push({
+      id: 'AS-GOV-2027-' + n, courseId: CID, sessionId: sid,
+      instructorId: 'IN-HWAJA', instructorName: '이화자', role: '주강사',
       receiptStatus: '미제출', submittedAt: '', receiptCount: 0, reviewNote: '',
       payConfirmed: false, payDate: '', payBy: ''
     });
@@ -2924,7 +3093,8 @@ var Store = {
 var state = {
   role: 'admin',
   userId: 'admin-1',
-  tab: 'dashboard',
+  tab: 'home',
+  win: 'home',              /* 'home' 공개 첫 화면 · 'admin' · 'instructor' · 'student' */
   filtersC: { q: '', client: '', status: '', visibility: '', warnOnly: false },
   filtersA: { q: '', role: '', receipt: '', client: '' },
   syncedAt: null,
@@ -3628,6 +3798,7 @@ function renderSettings() {
     '<button class="btn btn-sm" type="button" data-action="guide-open">교육생 안내 다시 보기</button>' +
     '<button class="btn btn-sm btn-ghost" type="button" data-action="reset-metaverse">메타버스·정산 기록 초기화</button>' +
     '</div></div>';
+  renderAboutCard();
 }
 
 function metaItem(k, v) {
@@ -4057,21 +4228,23 @@ async function syncData() {
 }
 
 function goTab(tab) {
+  if (tab === 'home') { openLanding(); return; }
   if (tab === 'enter') {
-    $$('.tab').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === 'enter' ? 'true' : 'false'); });
+    state.win = 'student';
+    applyWindowChrome();
     openHall();
     return;
   }
   if (state.room && tab !== 'room-screen') { leaveRoomQuiet(); }
   if (state.hallOpen) { closeHall(); }
   if (!document.querySelector('[data-view="' + tab + '"]')) { tab = 'home'; }
+  if (tab === 'home') { openLanding(); return; }
   state.tab = tab;
-  $$('.tab').forEach(function (t) {
-    var on = t.getAttribute('data-tab') === tab;
-    t.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
+  if (tab === 'ins-home' || tab === 'ins-gate') { state.win = 'instructor'; }
+  else if (tab === 'room-screen') { state.win = (isStudent() || state.guestMode) ? 'student' : 'admin'; }
+  else if (tab === 'share') { state.win = 'share'; }
+  else { state.win = 'admin'; }
   $$('.view').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== tab; });
-  if (tab === 'home') { renderHome(); }
   if (tab === 'room') {
     initRoom();
     renderCampus();
@@ -4079,8 +4252,12 @@ function goTab(tab) {
   }
   if (tab === 'instructor') { renderInstructorTab(); }
   if (tab === 'voice') { initVoice(); updateVoiceScript(); }
+  if (tab === 'ins-gate') { renderInstructorGate(); }
+  if (tab === 'ins-home') { renderInstructorWindow(); }
+  applyWindowChrome();
   var view = document.querySelector('[data-view="' + tab + '"]');
-  if (view && typeof view.focus === 'function') { view.focus({ preventScroll: true }); }
+  if (view && typeof view.focus === 'function') { try { view.focus({ preventScroll: true }); } catch (e2) { /* 무시 */ } }
+  window.scrollTo(0, 0);
 }
 
 /* ---------------------------------------------------------------------
@@ -5002,16 +5179,23 @@ function shiftCal(delta) {
   var base = state.cal ? new Date(state.cal.y, state.cal.m, 1) : new Date();
   var next = new Date(base.getFullYear(), base.getMonth() + delta, 1);
   state.cal = { y: next.getFullYear(), m: next.getMonth() };
-  renderHome();
+  renderInstructorWindow();
 }
 function calendarMonthLectures(y, m) {
+  /* 하루짜리는 그날, 2일 이상 일정은 시작일부터 종료일까지 모든 날에 칩을 놓습니다. */
   var map = {};
   myLectureSessions().forEach(function (s) {
-    var d = parseDate(s.start);
-    if (!d || d.getFullYear() !== y || d.getMonth() !== m) { return; }
-    var k = tKey(d);
-    map[k] = map[k] || [];
-    map[k].push(s);
+    var a = parseDate(s.start);
+    var b = parseDate(s.end) || a;
+    if (!a) { return; }
+    var total = Math.max(1, daysBetween(a, b) + 1);
+    for (var i = 0; i < total; i++) {
+      var d = addDays(startOfDay(a), i);
+      if (d.getFullYear() !== y || d.getMonth() !== m) { continue; }
+      var k = tKey(d);
+      map[k] = map[k] || [];
+      map[k].push({ s: s, day: i + 1, total: total });
+    }
   });
   return map;
 }
@@ -5027,19 +5211,25 @@ function calendarHTML(y, m) {
     var key = tKey(d);
     var list = byKey[key] || [];
     var cls = 'cal-cell' + (sameDay(d, today) ? ' today' : '') + (startOfDay(d) < startOfDay(today) ? ' past' : '');
-    var chips = list.slice(0, 2).map(function (s) {
+    var chips = list.slice(0, 2).map(function (it) {
+      var s = it.s;
       var c = courseOfSession(s);
       var lead = lectureLead(s);
       var a = parseDate(s.start), b = parseDate(s.end);
+      var when = it.total > 1
+        ? (it.day + '일차 · ' + (it.day === 1 ? (a ? hm(a) : '') + '~' : '~' + (b ? hm(b) : '')))
+        : ((a ? hm(a) : '') + (b ? '~' + hm(b) : ''));
       return '<button class="cal-chip" type="button" data-action="open-lecture" data-id="' + esc(s.id) + '" ' +
-        'aria-label="' + esc((c ? c.title : '강의') + ' ' + (a ? hm(a) : '') + ' ' + (lead ? lead.instructorName : '')) + '">' +
+        'aria-label="' + esc((c ? c.title : '강의') + ' ' + (num(s.round) || 1) + '기 ' + when + ' ' + (lead ? lead.instructorName : '')) + '">' +
         '<b>' + esc((function () {
-          var title = c ? c.title : '강의';
-          var token = c && c.client ? String(c.client).split(' ')[0] : '';
-          var prefix = token && String(title).indexOf(token) === -1 ? c.client + ' · ' : '';
-          return prefix + shortTitle(title);
+          var label = c ? String(c.title) : '강의';
+          if (c && c.client) {
+            var cl = String(c.client);
+            if (label.indexOf(cl) === 0) { label = label.slice(cl.length).trim(); }
+          }
+          return shortTitle(label) + ' ' + (num(s.round) || 1) + '기';
         })()) + '</b>' +
-        '<span class="cc-time">' + esc((a ? hm(a) : '') + (b ? '~' + hm(b) : '')) + '</span></button>';
+        '<span class="cc-time">' + esc(when) + '</span></button>';
     }).join('');
     var more = list.length > 2 ? '<span class="more">+' + (list.length - 2) + '</span>' : '';
     html += '<div class="' + cls + '">' +
@@ -5070,7 +5260,8 @@ function weekListHTML() {
     return '<button class="week-item" type="button" data-action="open-lecture" data-id="' + esc(s.id) + '">' +
       '<span class="week-when"><b>' + esc(shortDateKR(d)) + '</b><span>' + esc((d ? hm(d) : '') + '~' + (e ? hm(e) : '')) + '</span></span>' +
       '<span class="week-body"><span class="t">' + esc(c ? c.title : '강의') + ' · ' + (num(s.round) || 1) + '차</span>' +
-      '<span class="m">' + esc(c ? c.client : '') + ' · ' + esc(s.location && s.location !== '미정' ? s.location : '장소 미정') + '</span></span>' +
+      '<span class="m">' + esc(c ? c.client : '') + ' · ' + esc(s.location && s.location !== '미정' ? s.location : '장소 미정') +
+      ' <span class="code-chip">입장 코드 ' + esc(s.roomCode || '----') + '</span></span></span>' +
       '<span class="badge ' + stt.cls + '">' + stt.label + '</span></button>';
   }).join('') + '</div>';
 }
@@ -5091,7 +5282,7 @@ function renderInstructorHome(host) {
     '<section class="ins-top">' +
     '<div><span class="home-eyebrow">MY SCHEDULE · 기업교육 강사</span>' +
     '<h1>' + esc(name) + ' 강사님의 스케줄</h1>' +
-    '<p>캘린더에서 강의를 확인하고, 빈 날짜를 눌러 새 일정을 등록하세요. 등록한 일정은 홈 랜딩의 오늘의 강의·다가오는 강의에 바로 반영됩니다.</p></div>' +
+    '<p>캘린더에서 강의를 확인하고, 빈 날짜를 눌러 새 일정을 등록하세요. 등록한 일정은 교육생 입장 화면의 강의 목록·입장 코드에 바로 반영됩니다.</p></div>' +
     '<div class="cal-stats">' +
     '<div class="cal-stat"><span class="k">이번 달 강의</span><b>' + thisMonth.length + '</b></div>' +
     '<div class="cal-stat"><span class="k">예정</span><b>' + upcoming + '</b></div>' +
@@ -5511,32 +5702,166 @@ async function togglePaid(el, id) {
 function renderHome() {
   var host = $('#view-home');
   if (!host) { return; }
-  if (isInstructorRole()) { renderInstructorHome(host); return; }
-  var ins = homeInstructors();
-  var staff = staffView();
-  var people = ins.length ? ins.map(function (p) {
-    var courses = Store.list('courses').filter(function (c) {
-      if (c.visibility !== '공개') { return false; }
-      return Store.list('assignments').some(function (a) {
-        return a.courseId === c.id && a.instructorId === p.id;
-      });
-    }).slice(0, 2);
-    var contact = '<button class="btn btn-sm" type="button" data-action="open-inquiry" data-id="' + esc(p.id) + '">문의하기</button>';
-    return '<article class="home-person" data-instructor="' + esc(p.id) + '">' +
-      '<div class="avatar" aria-hidden="true">' + esc(initials(p.name)) + '</div>' +
-      '<div class="body">' +
-      '<div class="name">' + esc(p.name) + ' <span class="badge badge-plain">' + esc(p.role) + '</span></div>' +
-      '<p class="intro">' + esc(p.intro || '기업교육 현장에서 함께하고 있습니다.') + '</p>' +
-      '<div class="chips">' + (p.field ? '<span class="chip">' + esc(p.field) + '</span>' : '') +
-      (p.years ? '<span class="chip">경력 ' + p.years + '년</span>' : '') +
-      (p.org ? '<span class="chip">' + esc(p.org) + '</span>' : '') + '</div>' +
-      (courses.length ? '<div class="courses">담당 과정: ' + courses.map(function (c) {
-        return '<button class="chip" type="button" data-action="home-course" data-id="' + esc(c.id) + '">' + esc(c.title) + '</button>';
-      }).join(' ') + '</div>' : '') +
-      '<div class="contact">' + contact + '</div>' +
-      '</div></article>';
-  }).join('') : '<div class="empty">등록된 강사가 없습니다.</div>';
+  /* 공개 첫 화면은 교육 현장 사진 한 장 + 로고 + 한 줄 + 교육생 입장 버튼뿐입니다.
+   * 사업 영역 · 강사진 · 연락처 · 오늘의 강의는 관리자 창의 '연구소 정보'(설정 · 보안)로 옮겼습니다. */
+  host.innerHTML =
+    '<div class="landing">' +
+    '<img class="landing-photo" src="assets/hero-campus.jpg"' +
+    ' alt="강단과 대형 스크린, 교육생 좌석이 있는 밝은 기업교육 강의장" />' +
+    '<div class="landing-shade" aria-hidden="true"></div>' +
+    '<div class="landing-body">' +
+    '<span class="landing-logo">' + metisLockup('sm', 44) + '</span>' +
+    '<p class="landing-line">교육이 일어나는 현장, 메티스경영연구소</p>' +
+    '<button class="landing-cta" type="button" data-action="home-enter">교육생 입장</button>' +
+    '</div>' +
+    '<div class="landing-staff">' +
+    '<a class="landing-mini" href="#" data-action="home-portal">관리자 입장</a>' +
+    '<span class="landing-dot" aria-hidden="true">·</span>' +
+    '<a class="landing-mini" href="#" data-action="home-instructor">기업교육 강사 입장</a>' +
+    '</div>' +
+    '</div>';
+}
 
+/* ---------------------------------------------------------------------
+   8-E-2. 창 전환 — 공개 첫 화면 · 관리자 창 · 기업교육 강사 창 · 교육생 창
+   --------------------------------------------------------------------- */
+var ADMIN_VIEWS = { dashboard: 1, courses: 1, assignments: 1, room: 1, instructor: 1, voice: 1, settings: 1 };
+
+function openLanding() {
+  if (state.room) { leaveRoomQuiet(); }
+  if (state.hallOpen) { closeHall(); }
+  state.win = 'home';
+  state.tab = 'home';
+  state.guestMode = false;
+  $$('.view').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== 'home'; });
+  renderHome();
+  applyRoleChrome();
+  window.scrollTo(0, 0);
+}
+
+function openAdminWindow() {
+  state.role = 'admin';
+  state.userId = 'admin-1';
+  state.guestMode = false;
+  var sel = $('#role-select');
+  if (sel) { sel.value = 'admin'; }
+  goTab('dashboard');
+  renderAll();
+}
+
+/* 창 이름 · 창마다 자기 상단 바만 (데모 역할 스위치는 관리자 창 안에만) */
+function applyWindowChrome() {
+  var body = document.body;
+  var win = state.win;
+  body.classList.toggle('win-home', win === 'home');
+  body.classList.toggle('win-admin', win === 'admin');
+  body.classList.toggle('win-instructor', win === 'instructor');
+  body.classList.toggle('win-student', win === 'student');
+  var header = $('#app-header');
+  var showBar = (win === 'admin' || win === 'instructor') && !state.hallOpen;
+  if (header) { header.hidden = !showBar; }
+  var tabs = $('#admin-tabs');
+  if (tabs) { tabs.hidden = win !== 'admin'; }
+  var title = $('#win-title'), sub = $('#win-sub');
+  var me = win === 'instructor' ? myProfile() : null;
+  if (title) { title.textContent = win === 'instructor' ? '기업교육 강사 창' : '관리자 창'; }
+  if (sub) {
+    sub.textContent = win === 'instructor'
+      ? ('Metis Lab · 내 스케줄' + (me ? ' · ' + (me.role || '주강사') : ''))
+      : 'Metis Lab · 전체 운영 관리';
+  }
+  var tools = $('#demo-tools');
+  if (tools) { tools.hidden = win !== 'admin'; }
+  var who = $('#win-who');
+  if (who) {
+    if (win === 'instructor' && me) {
+      who.hidden = false;
+      who.innerHTML = esc(me.name) + ' 강사<span>' + esc(me.email || '') + '</span>';
+    } else {
+      who.hidden = true;
+      who.innerHTML = '';
+    }
+  }
+  var homeBtn = $('#win-home-btn');
+  if (homeBtn) { homeBtn.textContent = win === 'instructor' ? '나가기' : '홈으로'; }
+  $$('.tab').forEach(function (t) {
+    t.setAttribute('aria-selected', t.getAttribute('data-tab') === state.tab ? 'true' : 'false');
+  });
+}
+
+/* ---------------------------------------------------------------------
+   8-E-3. 기업교육 강사 창 — 이름 + 이메일 입장 (비밀번호 없음)
+   --------------------------------------------------------------------- */
+function renderInstructorGate() {
+  var host = $('#view-ins-gate');
+  if (!host) { return; }
+  var demo = Store.list('instructors').slice(0, 2).map(function (i) {
+    return esc(i.name) + ' / ' + esc(i.email || '');
+  }).join(' · ');
+  host.innerHTML =
+    '<div class="gate-wrap">' +
+    '<form class="gate-card" id="ins-login" autocomplete="off" novalidate>' +
+    '<span class="home-eyebrow">기업교육 강사 창</span>' +
+    '<h1>내 스케줄을 엽니다</h1>' +
+    '<p class="gate-lead">강사 등록 때 받은 <b>이름</b>과 <b>이메일</b>을 그대로 입력하세요. 비밀번호는 없습니다.</p>' +
+    '<div class="field"><label for="ig-name">이름</label>' +
+    '<input id="ig-name" name="name" class="input" type="text" placeholder="예: 김주현" autocomplete="name" maxlength="20" /></div>' +
+    '<div class="field"><label for="ig-email">이메일</label>' +
+    '<input id="ig-email" name="email" class="input" type="email" placeholder="name@example.com" autocomplete="email" maxlength="60" /></div>' +
+    '<p class="hall-err" id="ig-err" role="alert"></p>' +
+    '<button class="btn btn-primary" type="submit">강사 창 열기</button>' +
+    '<p class="demo-note">데모 강사 계정: ' + demo + '</p>' +
+    '<p class="gate-alt">등록된 적이 없나요? <a href="#" data-action="ins-register">새 강사로 등록</a></p>' +
+    '</form></div>';
+}
+
+/* 실제 운영 시에는 이 자리를 매직링크(이메일 일회용 링크)나 구글 로그인으로 바꿉니다.
+ * 데모에서는 입력한 이름·이메일이 instructors 의 이름·이메일과 같은지만 확인합니다. */
+function instructorLoginFrom(form) {
+  var err = $('#ig-err');
+  function fail(msg) { if (err) { err.textContent = msg; } }
+  var name = (form.querySelector('[name="name"]').value || '').trim();
+  var email = (form.querySelector('[name="email"]').value || '').trim().toLowerCase();
+  if (!name || !email) { fail('이름과 이메일을 모두 입력해 주세요.'); return; }
+  var ins = Store.list('instructors').filter(function (x) {
+    return String(x.name || '').trim() === name && String(x.email || '').trim().toLowerCase() === email;
+  })[0];
+  if (!ins) {
+    fail('등록된 강사 정보와 다릅니다. 관리자에게 문의하세요.');
+    return;
+  }
+  if (err) { err.textContent = ''; }
+  enterInstructorWindow(ins);
+}
+
+function enterInstructorWindow(ins) {
+  if (!ins) { return; }
+  state.win = 'instructor';
+  state.role = ins.role === '보조강사' ? 'assistant' : 'lead';
+  state.userId = ins.id;
+  state.guestMode = false;
+  state.cal = null;
+  goTab('ins-home');
+  renderAll();
+  toast(ins.name + ' 강사님, 내 스케줄을 열었습니다.', 'ok');
+}
+
+function renderInstructorWindow() {
+  var host = $('#ins-home-body');
+  if (!host) { return; }
+  if (!myProfile()) {
+    host.innerHTML = '<div class="empty">강사 정보를 찾을 수 없습니다. <button class="btn btn-sm" type="button" data-action="win-home">첫 화면으로</button></div>';
+    return;
+  }
+  renderInstructorHome(host);
+}
+
+/* ---------------------------------------------------------------------
+   8-E-4. 연구소 정보 — 공개 홈에서 옮겨 온 소개 (관리자 창 설정 · 보안 안)
+   --------------------------------------------------------------------- */
+function renderAboutCard() {
+  var el = $('#settings-about');
+  if (!el) { return; }
   var areas = [
     ['01', '기업교육', '조직의 과제에 맞춘 리더십·직무 교육 과정을 설계하고 운영합니다.'],
     ['02', '경영자문', '경영 현안을 함께 진단하고 실행 과제로 정리합니다.'],
@@ -5546,63 +5871,55 @@ function renderHome() {
     return '<article class="home-area"><span class="ico" aria-hidden="true">' + a[0] + '</span>' +
       '<div><h3>' + a[1] + '</h3><p>' + a[2] + '</p></div></article>';
   }).join('');
-
-  host.innerHTML =
-    '<div class="home">' +
-    '<section class="home-hero mv-hero">' +
-    '<div class="mv-copy">' +
-    '<span class="home-eyebrow">METIS LAB · METAVERSE CAMPUS</span>' +
-    metisLockup('lg', 68) +
-    '<h1>메타버스 캠퍼스에서,<br>교육은 현장에서 시작됩니다</h1>' +
-    '<p class="mv-lead">오늘 메티스경영연구소가 어디서 어떤 강의를 하는지 한눈에 보고, 이름만으로 강의장에 들어섭니다.</p>' +
-    '<p class="home-rep"><span class="rep-k">대표 · 경영학박사</span><span class="rep-n">이화자</span></p>' +
-    '<div class="mv-tags"><span class="mv-tag"><span class="dot" aria-hidden="true"></span>오늘의 강의 · 내일의 일정</span>' +
-    '<span class="mv-tag">교육생 · 관리자 · 기업교육 강사 입장</span></div>' +
-    '</div>' +
-    '<div class="home-hero-art mv-art">' + metaverseScene() + '</div>' +
-    '</section>' +
-
-    '<section class="entry-block" aria-labelledby="entry-title">' +
-    '<h2 class="entry-title" id="entry-title">어디로 입장하시겠습니까?</h2>' +
-    '<article class="entry-student">' +
-    '<div class="es-door" aria-hidden="true">' + entryDoorSVG() + '</div>' +
-    '<div class="es-body"><span class="es-tag">교육생 · 가장 먼저</span>' +
-    '<h3>교육생 입장</h3>' +
-    '<p>이름 또는 닉네임으로 입장합니다. 과정 안내의 4자리 입장 코드만 있으면 됩니다.</p>' +
-    '<button class="hall-enter entry-btn" type="button" data-action="home-enter">교육생으로 입장</button>' +
-    '<p class="card-note">이름 또는 닉네임으로 입장 · 교재와 실습자료는 방 안에서 받습니다</p></div>' +
-    '</article>' +
-    '<div class="entry-small">' +
-    '<article class="entry-mini"><h3>관리자 입장</h3><p>과정·차수·강사 배정과 정산을 관리합니다.</p>' +
-    '<button class="btn btn-ghost entry-mini-btn" type="button" data-action="home-portal">관리자로 입장</button></article>' +
-    '<article class="entry-mini"><h3>기업교육 강사 입장</h3><p>내 스케줄 캘린더에서 일정·교재·정산 서류를 관리합니다.</p>' +
-    '<button class="btn btn-ghost entry-mini-btn" type="button" data-action="entry-instructor">강사로 입장</button></article>' +
-    '</div></section>' +
-
-    homeTodayHTML() +
-    homeUpcomingHTML() +
-
-    '<section class="home-section">' +
-    '<div class="home-section-head"><h2>사업 영역</h2><span class="card-note">강의 · 자문 · 심사 · 컨설팅</span></div>' +
+  var people = homeInstructors().map(function (p) {
+    return '<article class="home-person" data-instructor="' + esc(p.id) + '">' +
+      '<div class="avatar" aria-hidden="true">' + esc(initials(p.name)) + '</div>' +
+      '<div class="body"><div class="name">' + esc(p.name) + ' <span class="badge badge-plain">' + esc(p.role) + '</span></div>' +
+      '<p class="intro">' + esc(p.intro || '기업교육 현장에서 함께하고 있습니다.') + '</p>' +
+      '<div class="chips">' + (p.field ? '<span class="chip">' + esc(p.field) + '</span>' : '') +
+      (p.years ? '<span class="chip">경력 ' + p.years + '년</span>' : '') + '</div></div></article>';
+  }).join('') || '<div class="empty">등록된 강사가 없습니다.</div>';
+  el.innerHTML =
+    '<div class="card-head"><h2>연구소 정보</h2><span class="card-note">공개 첫 화면에서 옮겨 온 소개입니다 · 공개 홈에는 표시하지 않습니다</span></div>' +
     '<div class="home-areas">' + areas + '</div>' +
-    '</section>' +
-
-    '<section class="home-section">' +
-    '<div class="home-section-head"><h2>우리 팀 강사진</h2><span class="card-note">연락처는 공개하지 않습니다 · 문의는 폼으로 접수됩니다</span></div>' +
-    '<div class="home-people">' + people + '</div>' +
-    '</section>' +
-
-    '<section class="home-section">' +
-    '<div class="home-section-head"><h2>이용 흐름</h2></div>' +
+    '<h3 class="section-title" style="margin-top:18px">이용 흐름</h3>' +
     '<div class="home-steps">' +
     '<div class="home-step"><span class="n">1</span><strong>등록</strong><p>관리자나 강사가 과정과 일정을 등록하면 과정 방과 입장 코드가 만들어집니다.</p></div>' +
     '<div class="home-step"><span class="n">2</span><strong>입장</strong><p>교육생은 이름과 입장 코드로 방에 들어가 조를 고릅니다.</p></div>' +
     '<div class="home-step"><span class="n">3</span><strong>자료·정산</strong><p>교재·실습자료를 받고, 강사 영수증은 정산 자료로 모여 담당자에게 전달됩니다.</p></div>' +
     '</div>' +
-    '</section>' +
+    '<h3 class="section-title" style="margin-top:18px">강사진</h3>' +
+    '<p class="card-note">연락처는 공개하지 않습니다 · 문의는 문의 폼으로 접수됩니다</p>' +
+    '<div class="home-people">' + people + '</div>' +
+    '<div style="margin-top:18px">' + metisContactHTML() + '</div>';
+}
 
-    metisContactHTML() +
-    '</div>';
+/* 교육생 입장 화면의 강의 목록 · 입장 코드 안내 — 강사 일정 등록이 바로 반영됩니다 */
+function hallCodesHTML() {
+  var list = publicSessions().slice().sort(function (a, b) {
+    var da = parseDate(a.start), db = parseDate(b.start);
+    return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+  });
+  var now = new Date().getTime();
+  var ahead = list.filter(function (x) {
+    var e = parseDate(x.end) || parseDate(x.start);
+    return e && e.getTime() >= now - 86400000;
+  });
+  var show = (ahead.length ? ahead : list);
+  if (!show.length) {
+    return '<div class="empty" style="font-size:13px">아직 등록된 강의가 없습니다. 강사가 일정을 등록하면 이 자리에 입장 코드가 표시됩니다.</div>';
+  }
+  return show.map(function (x) {
+    var c = courseOfSession(x);
+    var d = parseDate(x.start), e = parseDate(x.end);
+    return '<div class="hall-code-row">' +
+      '<span class="grow"><span class="t">' + esc((c ? c.title : '강의') + ' · ' + (num(x.round) || 1) + '차') + '</span>' +
+      '<span class="m">' + esc(c ? (c.client || '') : '') + ' · ' + esc(d ? shortDateKR(d) : '') + ' ' +
+      esc(d ? hm(d) : '') + '~' + esc(e ? hm(e) : '') + '</span></span>' +
+      '<span class="code" aria-label="입장 코드">' + esc(x.roomCode || '----') + '</span>' +
+      '<button class="btn btn-sm" type="button" data-action="hall-fill-code" data-id="' + esc(x.id) + '">코드 넣기</button>' +
+      '</div>';
+  }).join('');
 }
 
 
@@ -5676,6 +5993,10 @@ function renderHall() {
       ? '지금 ' + (c ? c.title : '') + ' 이(가) 진행 중입니다. 코드를 입력하면 바로 입장합니다.'
       : '진행 중인 과정이 없어 가장 가까운 과정을 보여주고 있습니다.';
   }
+  var codes = $('#hall-codes');
+  if (codes) { codes.innerHTML = hallCodesHTML(); }
+  var codeCount = $('#hall-code-count');
+  if (codeCount) { codeCount.textContent = publicSessions().length + '개'; }
   var stateBadge = $('#hall-state-badge');
   if (stateBadge) {
     stateBadge.textContent = pick.live ? '진행 중' : (s ? '다음 ' + fmtDT(s.start) : '대기');
@@ -5758,6 +6079,8 @@ function renderHallStep() {
 
 function openHall() {
   state.hallOpen = true;
+  state.win = 'student';
+  applyWindowChrome();
   state.hallStep = 1;
   state.hallSession = null;
   state.hallCode = '';
@@ -6218,6 +6541,8 @@ function enterRoom(sessionId, opts) {
 
 function showRoomScreen() {
   state.tab = 'room-screen';
+  state.win = (isStudent() || state.guestMode) ? 'student' : 'admin';
+  applyWindowChrome();
   $$('.tab').forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
   $$('.view').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== 'room-screen'; });
   var view = $('#view-room-screen');
@@ -6626,6 +6951,7 @@ function studentRoomHTML(ctx) {
     '<button class="btn btn-sm" type="button" data-action="a11y-cycle">🔠 <span data-a11y-label>보통</span></button>' +
     '</div>' +
     '<div class="student-top">' +
+    '<span class="win-tag">교육생 창</span>' +
     '<p class="student-eyebrow">' + esc(c ? c.client : '') + ' · ' + esc(num(s.round) || 1) + '차</p>' +
     '<h1 class="student-title">' + esc(roomNameOf(s)) + '</h1>' +
     '<p class="student-sub">' + esc(state.room.nick) + ' 님' + (myGroupName() ? ' · ' + esc(myGroupName()) : '') + ' · ' + esc(fmtRange(s.start, s.end)) + '</p>' +
@@ -7142,6 +7468,8 @@ function renderInstructorTab() {
 function renderShare(token) {
   var root = $('#share-root');
   if (!root) { return; }
+  state.win = 'share';
+  applyWindowChrome();
   document.body.classList.add('share-mode');
   $$('.view').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== 'share'; });
   state.tab = 'share';
@@ -7401,17 +7729,27 @@ function bindMetaverse() {
     }
     var t = e.target.closest ? e.target.closest('[data-action]') : null;
     if (!t) { return; }
+    if (t.tagName === 'A' && t.getAttribute('href') === '#') { e.preventDefault(); }
     var a = t.getAttribute('data-action');
     var id = t.getAttribute('data-id');
     var ACTIONS = {
       'home-enter': function () { openHall(); },
-      'entry-admin': function () { setRole('admin', 'admin-1'); goTab('dashboard'); },
-      'entry-instructor': function () { setRole('lead', 'IN-KIM'); goTab('home'); },
+      'entry-admin': function () { openAdminWindow(); },
+      'entry-instructor': function () { goTab('ins-gate'); },
+      'win-home': function () { goTab('home'); },
+      'ins-register': function () {
+        openModalDialog({
+          title: '새 강사로 등록',
+          sub: '등록이 끝나면 이름과 이메일로 강사 창에 들어올 수 있습니다',
+          body: instructorFormHTML(null),
+          foot: '<button class="btn btn-ghost" type="button" data-action="close-modal">닫기</button>'
+        });
+      },
       'schedule-new': function () { openScheduleForm({}); },
       'calendar-day': function () { openScheduleForm({ date: t.getAttribute('data-date') }); },
       'cal-prev': function () { shiftCal(-1); },
       'cal-next': function () { shiftCal(1); },
-      'cal-today': function () { state.cal = { y: new Date().getFullYear(), m: new Date().getMonth() }; renderHome(); },
+      'cal-today': function () { state.cal = { y: new Date().getFullYear(), m: new Date().getMonth() }; renderInstructorWindow(); },
       'open-lecture': function () { openLecture(id); },
       'lecture-tab': function () { state.lectureTab = t.getAttribute('data-tab') || 'schedule'; renderLectureBody(); },
       'material-delete': function () { deleteMaterial(id); },
@@ -7419,9 +7757,9 @@ function bindMetaverse() {
       'paid-toggle': function () { togglePaid(t, id); },
       'home-instructor': function () {
         if (isStudent()) { return; }
-        goTab('instructor');
+        goTab('ins-gate');
       },
-      'home-portal': function () { setRole('admin', 'admin-1'); goTab('dashboard'); },
+      'home-portal': function () { openAdminWindow(); },
       'home-course': function () { goTab('courses'); },
       'home-enter-course': function () { openHall(); },
       'open-inquiry': function () { openInquiry(id); },
@@ -8159,6 +8497,7 @@ function renderAll() {
   renderOffice();
   renderOps();
   renderInstructorTab();
+  if (state.win === 'instructor' && state.tab === 'ins-home') { renderInstructorWindow(); }
   if (state.room) { renderRoom(); }
   if (state.hallOpen) { renderHall(); }
   updateVoiceScript();
@@ -8166,13 +8505,14 @@ function renderAll() {
 }
 
 function setRole(role, userId) {
+  /* 데모 역할 스위치 — 관리자 창 안에서만 쓰입니다. 창이 바뀌지는 않습니다. */
   state.role = role;
   var list = USERS[role] || [];
   state.userId = userId || (list.length ? list[0].id : 'admin-1');
   var sel = $('#role-select');
   if (sel) { sel.value = role; }
-  if (role === 'student') { state.guestMode = false; state.tab = 'home'; goTab('home'); }
-  else { goTab(state.tab); }
+  if (role === 'student') { state.guestMode = false; }
+  if (state.tab && state.tab !== 'home' && state.win !== 'home') { goTab(state.tab); }
   renderAll();
 }
 
@@ -8180,17 +8520,21 @@ function applyRoleChrome() {
   var body = document.body;
   var studentChrome = isStudent() || state.guestMode;
   body.classList.toggle('role-student', studentChrome);
-  $$('.tab').forEach(function (t) {
-    var tab = t.getAttribute('data-tab');
-    var staffOnly = tab === 'dashboard' || tab === 'courses' || tab === 'assignments' || tab === 'instructor' || tab === 'voice' || tab === 'settings';
-    t.hidden = studentChrome && staffOnly;
-  });
   var roleSel = $('#role-select');
   if (roleSel) { roleSel.value = state.role; }
   applyA11y();
+  applyWindowChrome();
 }
 
 function bindEvents() {
+  /* 기업교육 강사 창 — 이름 + 이메일 입장 */
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'ins-login') {
+      e.preventDefault();
+      instructorLoginFrom(e.target);
+    }
+  });
+
   /* 역할 · 사용자 전환 */
   $('#role-select').addEventListener('change', function (e) {
     setRole(e.target.value);
@@ -8495,7 +8839,20 @@ async function boot() {
     buildZip: buildSettlementZip,
     renderShare: renderShare,
     hallNext: hallNext,
-    hallSubmit: hallSubmit
+    hallSubmit: hallSubmit,
+    openLanding: openLanding,
+    openAdminWindow: openAdminWindow,
+    enterInstructorWindow: enterInstructorWindow,
+    openInstructorGate: function () { goTab('ins-gate'); },
+    loginInstructor: function (name, email) {
+      var n = String(name || '').trim(), em = String(email || '').trim().toLowerCase();
+      var ins = Store.list('instructors').filter(function (x) {
+        return String(x.name || '').trim() === n && String(x.email || '').trim().toLowerCase() === em;
+      })[0];
+      if (!ins) { return false; }
+      enterInstructorWindow(ins);
+      return true;
+    }
   };
 }
 
