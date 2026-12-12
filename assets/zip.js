@@ -124,30 +124,30 @@
         var ctx = canvas.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, 595, 842);
-        ctx.fillStyle = '#0f1a33';
+        ctx.fillStyle = '#137a76';
         ctx.fillRect(0, 0, 595, 96);
         ctx.fillStyle = '#ffffff';
         ctx.font = '800 24px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
         ctx.fillText('영수증 · 지출증빙', 40, 56);
         ctx.font = '600 14px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
         ctx.fillStyle = 'rgba(255,255,255,0.8)';
-        ctx.fillText('기업교육 업무 포털 (데모 발급)', 40, 80);
+        ctx.fillText('메티스경영연구소 · 기업교육 운영 포털 (데모 발급)', 40, 80);
 
         var y = 150;
         (lines || []).forEach(function (line) {
           var isRule = line === '---';
           if (isRule) {
-            ctx.strokeStyle = '#c9d3e6';
+            ctx.strokeStyle = '#cfe3df';
             ctx.beginPath(); ctx.moveTo(40, y - 10); ctx.lineTo(555, y - 10); ctx.stroke();
             return;
           }
-          ctx.fillStyle = '#16213f';
+          ctx.fillStyle = '#1e293b';
           ctx.font = '600 16px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
           ctx.fillText(String(line), 40, y);
           y += 34;
         });
 
-        ctx.fillStyle = '#7a869f';
+        ctx.fillStyle = '#5f757c';
         ctx.font = '500 12px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
         ctx.fillText('본 파일은 데모 데이터로 생성된 예시 영수증입니다. 실제 증빙이 아닙니다.', 40, 790);
 

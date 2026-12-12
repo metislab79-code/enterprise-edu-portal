@@ -23,9 +23,9 @@
 
   /* 공용 존 정의 — 복도 끝(깊이)에 배치되며 layout()에서 z가 갱신됩니다. */
   var ZONES = [
-    { id: 'board',   name: '교육 현황판',    desc: '이번 주 교육 · 경고 확인', x: 0,    z: 10,   w: 3.2, h: 1.6, d: 0.3,  color: '#7aa2ff', action: 'dashboard' },
-    { id: 'library', name: '강사 자료실',    desc: '강의 자료 · 영수증 업로드', x: -2.7, z: 13.5, w: 1.9, h: 2.1, d: 0.45, color: '#34d399', action: 'assignments' },
-    { id: 'settle',  name: '정산 · 영수증 존', desc: '입금 확인 · 보완 요청',   x: 2.7,  z: 13.5, w: 2.2, h: 1.0, d: 0.9,  color: '#ff8b3d', action: 'assignments' }
+    { id: 'board',   name: '교육 현황판',    desc: '이번 주 교육 · 경고 확인', x: 0,    z: 10,   w: 3.2, h: 1.6, d: 0.3,  color: '#1fa8a1', action: 'dashboard' },
+    { id: 'library', name: '강사 자료실',    desc: '강의 자료 · 영수증 업로드', x: -2.7, z: 13.5, w: 1.9, h: 2.1, d: 0.45, color: '#7cb337', action: 'assignments' },
+    { id: 'settle',  name: '정산 · 영수증 존', desc: '입금 확인 · 보완 요청',   x: 2.7,  z: 13.5, w: 2.2, h: 1.0, d: 0.9,  color: '#e0a03a', action: 'assignments' }
   ];
 
   var DOORS = [];
@@ -126,7 +126,7 @@
       d.side = i % 2 === 0 ? -1 : 1;                   /* -1 왼쪽 벽, 1 오른쪽 벽 */
       d.z = BASE.doorStart + Math.floor(i / 2) * BASE.seg + BASE.seg * 0.5;
       d.w = BASE.doorW;
-      d.color = d.color || ['#7aa2ff', '#34d399', '#ff8b3d', '#f472b6', '#a78bfa', '#facc15'][i % 6];
+      d.color = d.color || ['#1fa8a1', '#7cb337', '#137a76', '#e0a03a', '#5f8fb8', '#a6dc48'][i % 6];
       d.no = i + 1;
       d.rect = null;
     });
@@ -160,16 +160,16 @@
   function drawBackground() {
     var ctx = Room.ctx, w = Room.cw, h = Room.ch;
     var g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#0a1022');
-    g.addColorStop(0.46, '#16213f');
-    g.addColorStop(0.47, '#0d1730');
-    g.addColorStop(1, '#070b16');
+    g.addColorStop(0, '#e8f4f1');
+    g.addColorStop(0.46, '#dfeeeb');
+    g.addColorStop(0.47, '#f3faf8');
+    g.addColorStop(1, '#f7faf9');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
 
     var rg = ctx.createRadialGradient(w * 0.5, h * 0.2, 8, w * 0.5, h * 0.2, w * 0.7);
-    rg.addColorStop(0, 'rgba(122,162,255,0.14)');
-    rg.addColorStop(1, 'rgba(122,162,255,0)');
+    rg.addColorStop(0, 'rgba(31,168,161,0.12)');
+    rg.addColorStop(1, 'rgba(31,168,161,0)');
     ctx.fillStyle = rg;
     ctx.fillRect(0, 0, w, h);
   }
@@ -185,8 +185,8 @@
     var pFarL = project(-ROOM.halfWidth, 0, far);
     var pFarR = project(ROOM.halfWidth, 0, far);
     var fg = ctx.createLinearGradient(0, pNearL.y, 0, pFarL.y);
-    fg.addColorStop(0, '#1a2745');
-    fg.addColorStop(1, '#0b1426');
+    fg.addColorStop(0, '#eff8f6');
+    fg.addColorStop(1, '#f7faf9');
     poly([pNearL, pNearR, pFarR, pFarL], fg);
 
     /* 중앙 통로 */
@@ -225,18 +225,18 @@
       var yF0 = project(x, 0, ROOM.depth), yF1 = project(x, top, ROOM.depth);
       var side = x < 0 ? 1 : -1;
       var g = ctx.createLinearGradient(yN0.x, 0, yF0.x, 0);
-      g.addColorStop(0, side < 0 ? '#22304f' : '#1d2947');
-      g.addColorStop(1, '#101a30');
-      poly([yN0, yN1, yF1, yF0], g, 'rgba(255,255,255,0.04)', 1);
+      g.addColorStop(0, side < 0 ? '#e6f1ee' : '#e1edea');
+      g.addColorStop(1, '#f2f9f7');
+      poly([yN0, yN1, yF1, yF0], g, 'rgba(15,58,60,0.06)', 1);
 
       for (var z = Math.ceil(near / 2.5) * 2.5; z < ROOM.depth; z += 2.5) {
         var b = project(x, 0, z), t = project(x, top, z);
-        ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+        ctx.strokeStyle = 'rgba(15,58,60,0.07)';
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.stroke();
       }
       var s1 = project(x, 0.12, near), s2 = project(x, 0.12, ROOM.depth);
-      ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+      ctx.strokeStyle = 'rgba(15,58,60,0.09)';
       ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
     });
 
@@ -244,7 +244,7 @@
     poly([
       project(-ROOM.halfWidth, top, near), project(ROOM.halfWidth, top, near),
       project(ROOM.halfWidth, top, ROOM.depth), project(-ROOM.halfWidth, top, ROOM.depth)
-    ], '#0a1020');
+    ], '#f5fbf9');
 
     /* 천장 조명 스트립 */
     [-2.4, 2.4].forEach(function (lx) {
@@ -254,12 +254,12 @@
         poly([
           project(lx - 0.26, 2.58, z1), project(lx + 0.26, 2.58, z1),
           project(lx + 0.26, 2.58, z2), project(lx - 0.26, 2.58, z2)
-        ], 'rgba(206,224,255,' + (0.5 * fade).toFixed(3) + ')');
+        ], 'rgba(255,255,255,' + (0.95 * fade).toFixed(3) + ')');
         var c = project(lx, 0.008, (z1 + z2) / 2);
         var rr = Math.max(14, c.s * 0.85);
         var rg2 = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, rr);
-        rg2.addColorStop(0, 'rgba(150,185,255,' + (0.13 * fade).toFixed(3) + ')');
-        rg2.addColorStop(1, 'rgba(150,185,255,0)');
+        rg2.addColorStop(0, 'rgba(200,227,60,' + (0.20 * fade).toFixed(3) + ')');
+        rg2.addColorStop(1, 'rgba(200,227,60,0)');
         ctx.fillStyle = rg2;
         ctx.beginPath();
         ctx.ellipse(c.x, c.y, rr, rr * 0.42, 0, 0, Math.PI * 2);
@@ -270,13 +270,13 @@
     /* 천장 빔 */
     for (var zb = 6; zb < ROOM.depth; zb += 4.8) {
       var b1 = project(-ROOM.halfWidth, top, zb), b2 = project(ROOM.halfWidth, top, zb);
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.strokeStyle = 'rgba(15,58,60,0.06)';
       ctx.lineWidth = Math.max(1, b1.s * 0.03);
       ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
     }
 
     /* 뒷벽 */
-    face(-ROOM.halfWidth, ROOM.halfWidth, 0, top, ROOM.depth, '#141f3a', 'rgba(255,255,255,0.05)', 1);
+    face(-ROOM.halfWidth, ROOM.halfWidth, 0, top, ROOM.depth, '#eef7f5', 'rgba(15,58,60,0.07)', 1);
   }
 
   /* ---------- 과정 방 도어 ---------- */
@@ -306,7 +306,7 @@
 
     /* 도어 프레임 */
     wallFace(innerX, z0 - 0.12, z1 + 0.12, 0, BASE.doorH + 0.16,
-      'rgba(9,15,29,' + (0.9 * alpha).toFixed(2) + ')', hexToRgba(col, (isHover ? 0.95 : 0.45) * alpha), isHover ? 2.2 : 1.2);
+      'rgba(255,255,255,' + (0.94 * alpha).toFixed(2) + ')', hexToRgba(col, (isHover ? 0.95 : 0.45) * alpha), isHover ? 2.2 : 1.2);
 
     /* 도어 유리(안쪽 빛) */
     wallFace(innerX, z0, z1, 0, BASE.doorH,
@@ -317,7 +317,7 @@
     for (var i = 1; i <= bars; i++) {
       var zz = z0 + (z1 - z0) * i / (bars + 1);
       var b0 = project(innerX, 0.02, zz), b1 = project(innerX, BASE.doorH, zz);
-      ctx.strokeStyle = 'rgba(255,255,255,' + (0.1 * alpha).toFixed(2) + ')';
+      ctx.strokeStyle = 'rgba(15,58,60,' + (0.12 * alpha).toFixed(2) + ')';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
     }
@@ -341,7 +341,7 @@
     var bh = fs * 2.5;
     var bx = anchor.x - bw / 2, by = anchor.y - bh * 0.78;
 
-    ctx.fillStyle = 'rgba(7,12,25,' + (0.9 * alpha).toFixed(2) + ')';
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.94 * alpha).toFixed(2) + ')';
     roundRect(bx, by, bw, bh, fs * 0.5);
     ctx.fill();
     ctx.strokeStyle = hexToRgba(col, (isHover ? 1 : 0.55) * alpha);
@@ -350,7 +350,7 @@
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(236,242,255,' + alpha.toFixed(2) + ')';
+    ctx.fillStyle = 'rgba(20,45,50,' + alpha.toFixed(2) + ')';
     ctx.font = '800 ' + fs.toFixed(1) + 'px ' + fontFamily();
     ctx.fillText(name, anchor.x, by + bh * 0.36);
     ctx.fillStyle = hexToRgba(col, (isHover ? 1 : 0.85) * alpha);
@@ -362,10 +362,10 @@
     /* 방 번호 배지 */
     var nb = project(x - d.side * 0.25, 0.55, d.z);
     if (nb.s > 20) {
-      ctx.fillStyle = 'rgba(9,15,29,0.9)';
+      ctx.fillStyle = 'rgba(255,255,255,0.94)';
       ctx.beginPath(); ctx.arc(nb.x, nb.y, Math.max(7, nb.s * 0.05), 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = hexToRgba(col, 0.9); ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#123f45';
       ctx.font = '800 ' + Math.max(7, nb.s * 0.05).toFixed(1) + 'px ' + fontFamily();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(d.no), nb.x, nb.y);
@@ -429,7 +429,7 @@
     ctx.setLineDash([]);
     var fs = clamp(p.s * 0.055, 9, 15);
     ctx.font = '700 ' + fs.toFixed(1) + 'px ' + fontFamily();
-    ctx.fillStyle = 'rgba(180,199,236,' + (0.7 * a).toFixed(2) + ')';
+    ctx.fillStyle = 'rgba(60,90,96,' + (0.85 * a).toFixed(2) + ')';
     ctx.textAlign = 'center';
     ctx.fillText('메타버스 캠퍼스 · 복도 입구', p.x, p.y + fs * 2.2);
     ctx.textAlign = 'left';
@@ -464,19 +464,19 @@
     ], hexToRgba(col, (isActive ? 0.20 : 0.07) * alpha),
       hexToRgba(col, (isActive ? 0.75 : 0.22) * alpha), isActive ? 2 : 1);
 
-    face(x0, x1, 0, base, zF, 'rgba(9,15,29,' + (0.95 * alpha).toFixed(2) + ')', hexToRgba(col, 0.3 * alpha), 1);
-    face(x0, x1, base, yTop, zB, 'rgba(11,19,37,' + (0.97 * alpha).toFixed(2) + ')');
+    face(x0, x1, 0, base, zF, 'rgba(255,255,255,' + (0.96 * alpha).toFixed(2) + ')', hexToRgba(col, 0.3 * alpha), 1);
+    face(x0, x1, base, yTop, zB, 'rgba(250,253,252,' + (0.97 * alpha).toFixed(2) + ')');
     poly([
       project(x1, base, zB), project(x1, yTop, zB),
       project(x1, yTop, zF), project(x1, base, zF)
-    ], 'rgba(13,22,40,' + (0.97 * alpha).toFixed(2) + ')');
+    ], 'rgba(238,247,245,' + (0.97 * alpha).toFixed(2) + ')');
     poly([
       project(x0, yTop, zB), project(x1, yTop, zB),
       project(x1, yTop, zF), project(x0, yTop, zF)
-    ], 'rgba(30,44,76,' + (0.97 * alpha).toFixed(2) + ')', hexToRgba(col, 0.35 * alpha), 1);
+    ], 'rgba(226,240,237,' + (0.97 * alpha).toFixed(2) + ')', hexToRgba(col, 0.35 * alpha), 1);
 
     face(x0, x1, base, yTop, zF,
-      'rgba(16,26,49,' + (0.98 * alpha).toFixed(2) + ')',
+      'rgba(253,255,254,' + (0.98 * alpha).toFixed(2) + ')',
       hexToRgba(col, (isActive ? 0.95 : 0.55) * alpha),
       isActive ? 2.5 : 1.4);
 
@@ -489,24 +489,24 @@
         var ly = contentTop - 0.5 - i * 0.36;
         var lw = innerX1 - innerX0 - 0.25;
         face(innerX0 + 0.12, innerX0 + 0.12 + lw * (0.9 - i * 0.18), ly - 0.1, ly, zF - 0.02,
-          'rgba(255,255,255,' + (0.16 * alpha).toFixed(2) + ')');
+          'rgba(15,58,60,' + (0.10 * alpha).toFixed(2) + ')');
       }
     } else if (zone.id === 'library') {
       for (var s = 0; s < 3; s++) {
         var sy0 = 0.35 + s * 0.52;
         var sy1 = sy0 + 0.38;
-        face(innerX0, innerX1, sy0, sy1, zF - 0.02, 'rgba(8,13,28,' + (0.55 * alpha).toFixed(2) + ')');
+        face(innerX0, innerX1, sy0, sy1, zF - 0.02, 'rgba(233,243,240,' + (0.75 * alpha).toFixed(2) + ')');
         for (var bx = 0; bx < 7; bx++) {
           var bookX = innerX0 + 0.08 + bx * ((innerX1 - innerX0 - 0.16) / 7);
           face(bookX, bookX + 0.11, sy0 + 0.03, sy1 - 0.03, zF - 0.03,
-            'rgba(255,255,255,' + ((0.1 + (bx % 3) * 0.05) * alpha).toFixed(2) + ')');
+            'rgba(15,58,60,' + ((0.14 + (bx % 3) * 0.06) * alpha).toFixed(2) + ')');
         }
       }
     } else {
       face(x0 + 0.25, x0 + 1.15, yTop, yTop + 0.55, zF + 0.25, 'rgba(10,17,33,0.95)', hexToRgba(col, 0.75 * alpha), 1.2);
       face(x0 + 0.33, x0 + 1.07, yTop + 0.07, yTop + 0.46, zF + 0.22, hexToRgba(col, 0.75 * alpha));
-      face(x0 + 1.45, x0 + 2.15, yTop + 0.01, yTop + 0.05, zF + 0.3, 'rgba(255,255,255,' + (0.30 * alpha).toFixed(2) + ')');
-      face(x0 + 1.5, x0 + 2.05, yTop + 0.05, yTop + 0.07, zF + 0.3, 'rgba(255,255,255,' + (0.16 * alpha).toFixed(2) + ')');
+      face(x0 + 1.45, x0 + 2.15, yTop + 0.01, yTop + 0.05, zF + 0.3, 'rgba(15,58,60,' + (0.16 * alpha).toFixed(2) + ')');
+      face(x0 + 1.5, x0 + 2.05, yTop + 0.05, yTop + 0.07, zF + 0.3, 'rgba(15,58,60,' + (0.10 * alpha).toFixed(2) + ')');
     }
 
     if (isActive) {
@@ -528,13 +528,13 @@
     var padX = fs * 0.6, padY = fs * 0.45;
     var bx0 = label.x - tw / 2 - padX, by0 = label.y - fs * 0.9 - padY / 2;
     var bw = tw + padX * 2, bh = fs * 1.6 + padY;
-    ctx.fillStyle = 'rgba(8,13,28,' + (0.86 * alpha).toFixed(2) + ')';
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.94 * alpha).toFixed(2) + ')';
     roundRect(bx0, by0, bw, bh, fs * 0.45);
     ctx.fill();
     ctx.strokeStyle = hexToRgba(col, (isActive ? 0.95 : 0.4) * alpha);
     ctx.lineWidth = isActive ? 1.8 : 1;
     ctx.stroke();
-    ctx.fillStyle = 'rgba(233,238,251,' + alpha.toFixed(2) + ')';
+    ctx.fillStyle = 'rgba(20,45,50,' + alpha.toFixed(2) + ')';
     ctx.fillText(zone.name, label.x, label.y);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -550,11 +550,11 @@
     var ctx = Room.ctx, w = Room.cw, h = Room.ch;
     var vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.36, w / 2, h / 2, Math.max(w, h) * 0.8);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(2,5,12,0.45)');
+    vg.addColorStop(1, 'rgba(16,58,56,0.12)');
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+    ctx.strokeStyle = 'rgba(15,58,60,0.32)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(w / 2, h * 0.47, 3, 0, Math.PI * 2);
