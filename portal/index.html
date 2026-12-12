@@ -4347,7 +4347,7 @@ async function submitReceipt(assignmentId, file, amount, expenseDate, category) 
   var now = isoLocal(new Date());
   try {
     var bytes = await readFileBytes(file);
-    await FileVault.put(id, bytes, { type: file.type || 'application/octet-stream', name: file.name });
+    await FileVault.put(id, bytes, { type: file.type || 'application/octet-stream', name: file.name, sessionId: a.sessionId || '', kind: '영수증' });
     await Store.upsert('receipts', {
       id: id,
       assignmentId: a.id,
@@ -5044,7 +5044,7 @@ function uploadFile(file, meta) {
   }
   var id = meta.id || uid('FILE');
   return Promise.all([readFileBytes(file), makeThumb(file)]).then(function (out) {
-    return FileVault.put(id, out[0], { type: file.type || 'application/octet-stream', name: file.name }).then(function () {
+    return FileVault.put(id, out[0], { type: file.type || 'application/octet-stream', name: file.name, sessionId: meta.sessionId || '', kind: meta.kind || '' }).then(function () {
       return {
         id: id, name: file.name || 'file', size: file.size || 0,
         mime: file.type || '', thumb: out[1] || '', demo: !isRemote()
@@ -9898,7 +9898,7 @@ function bindMetaverse() {
           var f = lmFiles[i];
           try {
             var lmId = uid('MT');
-            var rec = await uploadFile(f, { id: lmId });
+            var rec = await uploadFile(f, { id: lmId, sessionId: lmsid, kind: (lmKind && lmKind.value) || '교재' });
             var text = '';
             if (/^(text\/|application\/csv)/.test(f.type || '') || /\.(txt|csv|md)$/i.test(f.name)) {
               text = String(await readFileText(f)).slice(0, 4000);
@@ -9942,7 +9942,7 @@ function bindMetaverse() {
           var f = phFiles[i];
           try {
             var phId = uid('RC');
-            var rec = await uploadFile(f, { id: phId });
+            var rec = await uploadFile(f, { id: phId, sessionId: phsid, kind: '현장사진' });
             await Store.upsert('receipts', {
               id: phId, assignmentId: pha.id, courseId: pha.courseId, sessionId: phsid,
               instructorId: pha.instructorId, instructorName: pha.instructorName, instructorRole: pha.role,
@@ -9990,7 +9990,7 @@ function bindMetaverse() {
       var nameInput = form.querySelector('[name="name"]');
       var mid = uid('MT');
       readFileBytes(file).then(function (bytes) {
-        return FileVault.put(mid, bytes, { type: file.type || 'application/octet-stream', name: file.name }).then(function () {
+        return FileVault.put(mid, bytes, { type: file.type || 'application/octet-stream', name: file.name, sessionId: sid, kind: (kindSel && kindSel.value) || '교재' }).then(function () {
           var textP = /^(text\/|application\/csv)/.test(file.type || '') || /\.(txt|csv|md)$/i.test(file.name)
             ? readFileText(file) : Promise.resolve('');
           return textP.then(function (text) {
@@ -10024,7 +10024,7 @@ function bindMetaverse() {
       Promise.resolve().then(function () {
         if (!f) { return null; }
         return readFileBytes(f).then(function (bytes) {
-          return FileVault.put(pid, bytes, { type: f.type, name: f.name });
+          return FileVault.put(pid, bytes, { type: f.type, name: f.name, sessionId: psid, kind: '게시판' });
         });
       }).then(function () {
         return Store.upsert('posts', {
@@ -11216,7 +11216,8 @@ function myEducationHTML(todayIds) {
   FileVault.put = function (id, bytes, meta) {
     return put(id, bytes, meta).then(function () {
       if (!isRemote()) { return; }
-      return Store.api({ action: 'putFile', id: id, name: (meta || {}).name || 'file', type: (meta || {}).type || '', data: toBase64(bytes) }, true, 300000)
+      return Store.api({ action: 'putFile', id: id, name: (meta || {}).name || 'file', type: (meta || {}).type || '',
+        sessionId: (meta || {}).sessionId || '', kind: (meta || {}).kind || '', data: toBase64(bytes) }, true, 300000)
         .then(function () {}, function (err) { toast('파일을 저장하지 못했습니다. ' + err.message, 'error'); throw err; });
     });
   };
