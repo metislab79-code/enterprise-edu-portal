@@ -2,40 +2,40 @@
  * 제작: 이주임(피티꾼) × 김도균(페이퍼로지) · https://freesertation.blog/paperlogyfont
  * 라이선스 전문: assets/fonts/OFL.txt
  * 다섯 굵기만 두고 씁니다: 400 Regular / 500 Medium / 600 SemiBold / 700 Bold / 800 ExtraBold
- * woff2만 사용(local() 없음). 외부 CDN에 의존하지 않아 미니앱·오프라인에서도 동일하게 보입니다. */
+ * woff만 사용(local() 없음). 미니앱 폴더가 woff2를 받지 않아 같은 5굵기를 woff로 함께 배포합니다. 외부 CDN에 의존하지 않아 미니앱·오프라인에서도 동일하게 보입니다. */
 
 @font-face {
   font-family: "Paperlogy";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("fonts/Paperlogy-4Regular.woff2") format("woff2");
+  src: url("fonts/Paperlogy-4Regular.woff") format("woff");
 }
 @font-face {
   font-family: "Paperlogy";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("fonts/Paperlogy-5Medium.woff2") format("woff2");
+  src: url("fonts/Paperlogy-5Medium.woff") format("woff");
 }
 @font-face {
   font-family: "Paperlogy";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("fonts/Paperlogy-6SemiBold.woff2") format("woff2");
+  src: url("fonts/Paperlogy-6SemiBold.woff") format("woff");
 }
 @font-face {
   font-family: "Paperlogy";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("fonts/Paperlogy-7Bold.woff2") format("woff2");
+  src: url("fonts/Paperlogy-7Bold.woff") format("woff");
 }
 @font-face {
   font-family: "Paperlogy";
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url("fonts/Paperlogy-8ExtraBold.woff2") format("woff2");
+  src: url("fonts/Paperlogy-8ExtraBold.woff") format("woff");
 }

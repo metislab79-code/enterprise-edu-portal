@@ -593,14 +593,14 @@ Playwright 헤드리스 Chromium, `file://` 직접 실행.
 | 글꼴 | **페이퍼로지(Paperlogy)** — G마켓산스 한글 + Montserrat 영문 + M PLUS 2 일문 결합, 제작 이주임(피티꾼) × 김도균(페이퍼로지) |
 | 라이선스 | **SIL Open Font License 1.1 (OFL 1.1)** — 상업적 사용·수정·재배포·번들 가능, 글꼴 단독 판매만 금지. 전문: `assets/fonts/OFL.txt` |
 | 출처 | https://freesentation.blog/paperlogyfont · 미러 https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/ |
-| 자체 호스팅 | `assets/fonts/Paperlogy-4Regular.woff2` · `-5Medium` · `-6SemiBold` · `-7Bold` · `-8ExtraBold` (5굵기, 합계 약 815KB). `assets/fonts.css`의 `@font-face`에서 `font-display: swap`, `local()` 없이 woff2만 사용 |
+| 자체 호스팅 | `assets/fonts/Paperlogy-4Regular.woff` · `-5Medium` · `-6SemiBold` · `-7Bold` · `-8ExtraBold` (5굵기, 합계 약 1.3MB). `assets/fonts.css`의 `@font-face`에서 `font-display: swap`, `local()` 없이 woff만 사용 — 미니앱 폴더가 woff2를 받지 않아(허용 형식에 woff 포함) 같은 5굵기를 woff로 자체 호스팅합니다 |
 | 전역 스택 | `'Paperlogy','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif` (`:root --font`) |
 | 굵기 매핑 | 제목 700~800 · 소제목·버튼 600 · 본문 400~500 · 숫자 강조 800. 100~300 값은 쓰지 않음 |
 | 본문 | 18px · 줄간격 1.6 · 자간 -0.01em (중년층 가독성 기준 유지, 주 버튼 48px 이상) |
 | 로고 | 인라인 SVG 필기체 `M`은 이미지라 글꼴 영향 없음(그대로 유지) |
-| 확인 | `file://`에서 `document.fonts.check('16px Paperlogy') === true`, woff2 404·콘솔 오류 0, 390px 텍스트 넘침 0 |
+| 확인 | `file://`에서 `document.fonts.check('16px Paperlogy') === true`, woff 404·콘솔 오류 0, 390px 텍스트 넘침 0 |
 
-> 웹 워프에는 KS X 1001 한글 2,780자가 들어 있어 아주 드문 글자는 대체 글꼴로 표시됩니다. Google Fonts에는 없으므로 링크로 넣지 않고 위 파일을 함께 배포합니다. 미니앱(`portal-preview/`)에도 `assets/fonts/*.woff2`와 `assets/fonts.css`가 함께 올라가야 화면에 적용됩니다.
+> 웹 워프에는 KS X 1001 한글 2,780자가 들어 있어 아주 드문 글자는 대체 글꼴로 표시됩니다. Google Fonts에는 없으므로 링크로 넣지 않고 위 파일을 함께 배포합니다. 미니앱(`portal-preview/`)에도 `assets/fonts/*.woff`와 `assets/fonts.css`가 함께 올라가야 화면에 적용됩니다(미니앱은 woff2 확장자를 받지 않습니다).
 
 ---
 
