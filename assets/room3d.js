@@ -329,7 +329,8 @@
     ], hexToRgba(col, (isHover ? 0.5 : 0.26) * alpha));
 
     /* 이름표(빌보드) */
-    var anchor = project(x - d.side * 0.55, BASE.doorH + 0.5, d.z);
+    /* 이름표가 서로 겹치지 않도록 홀수/짝수 문의 높이를 번갈아 둡니다 */
+    var anchor = project(x - d.side * 0.55, BASE.doorH + 0.5 + (d.no % 2 ? 0.95 : 0), d.z);
     var fs = clamp(anchor.s * 0.062, 9, 19);
     var name = truncate(d.name, 14);
     ctx.font = '800 ' + fs.toFixed(1) + 'px ' + fontFamily();
