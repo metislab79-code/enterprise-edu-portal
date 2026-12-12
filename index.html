@@ -7,6 +7,7 @@
 <title>메티스경영연구소 · Metis Lab — 기업교육 운영 포털</title>
 <meta name="description" content="메티스경영연구소(Metis Lab) — 기업교육 과정 운영·강사 배정·영수증 정산·메타버스 강의장을 한 화면에서 관리하는 포털" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23c8e33c'/%3E%3Cstop offset='1' stop-color='%2328b5ad'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Cpath d='M12 48C14.5 34 18 19.5 22.5 19.5C25 19.5 26 27 26.5 35L27 41L29 21.5C30 17.5 32 17 34.5 17C37 17 38 24 38.4 33L38.8 39L43 25C45 19 47.5 15.5 51 17' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/fonts.css" />
 <style>
 /* =========================================================================
    1. 디자인 토큰
@@ -38,8 +39,9 @@
   --radius:18px;
   --radius-sm:12px;
   --shadow:0 14px 34px rgba(16,58,56,.08);
-  --font:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Segoe UI',
-         'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+  /* 전역 글꼴 — 페이퍼로지(자체 호스팅, assets/fonts.css). 로고의 인라인 SVG 필기체는 이미지라 영향 없음. */
+  --font:'Paperlogy','Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,
+         'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
 }
 
 /* =========================================================================
@@ -52,8 +54,9 @@ body{
   min-height:100vh;
   color:var(--text);
   font-family:var(--font);
-  font-size:15px;
-  line-height:1.55;
+  font-size:18px;
+  line-height:1.6;
+  letter-spacing:-0.01em;
   font-variant-numeric:tabular-nums;      /* 숫자 정렬 */
   background:
     radial-gradient(1100px 620px at 8% -12%, #e8f5ef 0%, rgba(232,245,239,0) 62%),
@@ -1137,6 +1140,231 @@ body.text-lg .mat-item .btn,body.text-xl .mat-item .btn{width:100%}
   .metis-lockup.lg .metis-ko{font-size:11px;letter-spacing:.2em}
   .metis-lockup.lg .metis-en{font-size:38px}
 }
+
+/* =========================================================================
+   12. 메타버스 랜딩 · 입장 문 · 오늘의 강의 · 강사 캘린더 · 강의 상세
+   ========================================================================= */
+.mv-hero{position:relative;align-items:stretch;grid-template-columns:minmax(0,.92fr) minmax(0,1.18fr)}
+.mv-copy{min-width:0;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1}
+.mv-copy h1{font-size:clamp(25px,3.4vw,38px);line-height:1.22;letter-spacing:-.03em;font-weight:800}
+.mv-copy .mv-lead{margin-top:12px;font-size:clamp(14px,1.5vw,16px);line-height:1.7;color:var(--text-dim);max-width:44ch}
+.mv-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.mv-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#0b4f4b;
+  background:rgba(40,181,173,.12);border:1px solid rgba(40,181,173,.3);border-radius:999px;padding:5px 10px}
+.mv-tag .dot{width:7px;height:7px;border-radius:50%;background:#12a89f;animation:mvBlink 1.8s ease-in-out infinite}
+.mv-art{min-width:0;position:relative}
+.mv-art svg{width:100%;height:auto;display:block;filter:drop-shadow(0 22px 40px rgba(16,58,56,.16))}
+.mv-float{animation:mvFloat 6s ease-in-out infinite}
+.mv-float.d1{animation-delay:-1.6s}
+.mv-float.d2{animation-delay:-3.2s}
+.mv-glow{animation:mvGlow 3.6s ease-in-out infinite}
+.mv-blink{animation:mvBlink 1.8s ease-in-out infinite}
+@keyframes mvFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes mvGlow{0%,100%{opacity:.45}50%{opacity:.95}}
+@keyframes mvBlink{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.mv-float,.mv-glow,.mv-blink{animation:none}}
+
+/* 입장 문 */
+.entry-block{display:flex;flex-direction:column;gap:12px}
+.entry-title{font-size:clamp(17px,2.2vw,21px);font-weight:800;letter-spacing:-.02em}
+.entry-student{
+  position:relative;display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:center;
+  border:1px solid rgba(40,181,173,.4);border-radius:24px;padding:clamp(18px,3vw,30px);
+  background:
+    radial-gradient(520px 260px at 6% -10%, rgba(200,227,60,.34), rgba(200,227,60,0) 66%),
+    radial-gradient(560px 320px at 100% 120%, rgba(40,181,173,.28), rgba(40,181,173,0) 70%),
+    linear-gradient(150deg,#ffffff,#effaf5);
+  box-shadow:0 18px 44px rgba(16,58,56,.1);overflow:hidden;
+}
+.entry-student:before{content:'';position:absolute;inset:0;border-radius:24px;border:1px solid rgba(255,255,255,.6);pointer-events:none}
+.es-door{position:relative;display:grid;place-items:center;min-height:150px}
+.es-door svg{width:100%;max-width:150px;height:auto;display:block}
+.es-body{min-width:0;display:flex;flex-direction:column;gap:6px}
+.es-tag{display:inline-flex;align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.12em;color:#0b4f4b;
+  background:rgba(40,181,173,.16);border-radius:999px;padding:4px 10px}
+.entry-student h3{font-size:clamp(22px,2.8vw,30px);font-weight:800;letter-spacing:-.03em}
+.entry-student p{font-size:14.5px;color:var(--text-dim);line-height:1.6;max-width:52ch}
+.entry-student .entry-btn{width:100%;min-height:60px;font-size:19px;font-weight:800;margin-top:6px}
+.entry-student .card-note{font-size:12.5px}
+.entry-small{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.entry-mini{
+  display:flex;flex-direction:column;gap:4px;border:1px dashed var(--stroke-strong);border-radius:16px;
+  padding:14px 16px;background:rgba(255,255,255,.7);
+}
+.entry-mini h3{font-size:15px;font-weight:800;color:var(--text-dim)}
+.entry-mini p{font-size:12.5px;color:var(--muted)}
+.entry-mini-btn{align-self:flex-start;margin-top:6px;min-height:48px;font-size:14px}
+
+/* 오늘의 강의 · 다가오는 강의 */
+.today-section{border-color:rgba(40,181,173,.34);background:linear-gradient(170deg,#ffffff,#f1faf6)}
+.home-section-head .today-date{font-size:14px;font-weight:800;color:var(--brand-teal)}
+.home-section-head .spacer{flex:1 1 auto}
+.lecture-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lecture-card{
+  display:flex;flex-direction:column;gap:8px;border:1px solid var(--stroke);border-radius:18px;padding:16px;
+  background:#ffffff;box-shadow:0 8px 20px rgba(16,58,56,.05);min-width:0;
+}
+.lecture-card .lc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lc-time{font-size:17px;font-weight:800;letter-spacing:-.01em;color:#0b4f4b}
+.lc-title{font-size:15.5px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.lc-round{font-size:12px;font-weight:800;color:var(--muted);margin-left:4px}
+.lc-rows{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.lc-row{display:flex;gap:8px;font-size:13px;line-height:1.5}
+.lc-row .k{flex:0 0 34px;font-weight:800;color:var(--brand-teal);font-size:12px}
+.lc-row .v{min-width:0;color:var(--text-dim);overflow-wrap:anywhere}
+.lc-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:auto;padding-top:6px}
+.lc-foot .btn{min-height:44px}
+.up-group{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.up-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid var(--stroke);padding-top:14px}
+.up-head h3{font-size:16px;font-weight:800}
+.up-head .up-when{font-size:12.5px;font-weight:800;color:var(--brand-teal)}
+.empty-state{
+  display:flex;flex-direction:column;gap:6px;align-items:flex-start;border:1px dashed var(--stroke-strong);border-radius:16px;
+  padding:22px;background:rgba(255,255,255,.6)
+}
+.empty-state strong{font-size:16px}
+.empty-state p{font-size:13px;color:var(--muted)}
+.empty-state .btn{margin-top:8px;min-height:48px}
+
+/* 강사 모드 — 내 스케줄 */
+.ins-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;
+  border:1px solid var(--stroke);border-radius:22px;padding:clamp(18px,2.6vw,26px);
+  background:radial-gradient(560px 260px at 0% -20%, rgba(200,227,60,.28), rgba(200,227,60,0) 66%),linear-gradient(160deg,#ffffff,#f2faf7)}
+.ins-top h1{font-size:clamp(21px,2.8vw,28px);font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.ins-top p{font-size:13.5px;color:var(--text-dim);margin-top:6px}
+.cal-stats{display:flex;gap:8px;flex-wrap:wrap}
+.cal-stat{border:1px solid var(--stroke);border-radius:14px;background:#ffffff;padding:10px 14px;min-width:92px}
+.cal-stat .k{display:block;font-size:11.5px;font-weight:800;color:var(--muted)}
+.cal-stat b{font-size:22px;font-weight:800;color:#0b4f4b}
+.cal-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cal-toolbar h2{font-size:19px;font-weight:800;min-width:132px;text-align:center}
+.cal-toolbar .btn{min-height:44px}
+.cal-wrap{margin-top:6px}
+.cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.cal-dow span{font-size:12px;font-weight:800;color:var(--muted);text-align:center;padding:4px 0}
+.cal-dow span.sun{color:#b0453a}
+.cal-dow span.sat{color:#0d7671}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-cell{
+  min-width:0;min-height:104px;display:flex;flex-direction:column;gap:3px;overflow:hidden;
+  border:1px solid var(--stroke);border-radius:12px;background:#ffffff;padding:5px;
+}
+.cal-cell.blank{border:1px dashed rgba(220,235,233,.7);background:rgba(15,58,60,.015)}
+.cal-cell.today{border-color:var(--brand-mint);background:linear-gradient(170deg,#f4fce5,#e9f9f2);box-shadow:0 0 0 2px rgba(40,181,173,.25) inset}
+.cal-cell.past{background:rgba(15,58,60,.02)}
+.cal-date{
+  appearance:none;border:0;background:transparent;font-family:inherit;cursor:pointer;
+  align-self:flex-start;min-width:32px;min-height:32px;border-radius:9px;padding:2px 6px;
+  font-size:13px;font-weight:800;color:var(--text-dim);text-align:center;
+}
+.cal-cell.today .cal-date{background:var(--brand-grad);color:#0b3a2a}
+.cal-date:hover{background:rgba(40,181,173,.14)}
+.cal-chip{
+  appearance:none;border:1px solid rgba(40,181,173,.26);background:rgba(40,181,173,.1);overflow:hidden;
+  font-family:inherit;cursor:pointer;text-align:left;width:100%;min-width:0;min-height:28px;
+  border-radius:8px;padding:3px 5px;display:flex;flex-direction:column;gap:1px;line-height:1.25;
+}
+.cal-chip b{font-size:11px;font-weight:800;color:#0b4f4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+.cal-chip .cc-time{font-size:10.5px;font-weight:700;color:#137a76}
+.cal-chip:hover{background:rgba(40,181,173,.2);border-color:var(--brand-mint)}
+.cal-cell .more{font-size:10.5px;font-weight:800;color:var(--brand-teal);padding-left:4px}
+.week-list{display:flex;flex-direction:column;gap:8px}
+.week-item{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;
+  border:1px solid var(--stroke);border-radius:14px;background:#ffffff;padding:12px 14px;text-align:left;
+  font-family:inherit;cursor:pointer;width:100%;
+}
+.week-item:hover{border-color:var(--brand-mint);background:#fbfffe}
+.week-when{display:flex;flex-direction:column;align-items:center;min-width:54px}
+.week-when b{font-size:18px;font-weight:800;color:#0b4f4b}
+.week-when span{font-size:11.5px;font-weight:800;color:var(--muted)}
+.week-body{min-width:0;display:flex;flex-direction:column;gap:2px}
+.week-body .t{font-size:14.5px;font-weight:800;overflow-wrap:anywhere}
+.week-body .m{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+
+/* 강의 상세 */
+.lec-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--stroke);padding-bottom:8px;margin-bottom:12px}
+.lec-tab{appearance:none;border:1px solid var(--stroke);background:#ffffff;font-family:inherit;cursor:pointer;
+  min-height:48px;padding:8px 16px;border-radius:12px;font-size:14.5px;font-weight:800;color:var(--text-dim)}
+.lec-tab[aria-selected="true"]{border-color:var(--brand-mint);background:linear-gradient(135deg,rgba(200,227,60,.35),rgba(40,181,173,.22));color:#0b4f4b}
+.lec-panel{display:flex;flex-direction:column;gap:12px}
+.lec-block{border:1px solid var(--stroke);border-radius:14px;padding:14px;background:rgba(15,58,60,.022)}
+.lec-block h3{font-size:15px;font-weight:800;margin-bottom:8px}
+.lec-form{display:flex;flex-direction:column;gap:10px}
+.lec-form .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lec-form .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lec-form .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lec-form label{font-size:12.5px;font-weight:800;color:var(--text-dim)}
+.lec-form .input,.lec-form .select{min-height:48px}
+.file-list{display:flex;flex-direction:column;gap:8px}
+.file-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--stroke);border-radius:12px;padding:10px 12px;background:#ffffff}
+.file-row .grow{min-width:0;flex:1 1 200px}
+.file-row .nm{display:block;font-size:13.5px;font-weight:800;overflow-wrap:anywhere}
+.file-row .mt{display:block;font-size:11.5px;color:var(--muted)}
+.file-row .btn{min-height:44px}
+.thumb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:10px}
+.thumb-card{border:1px solid var(--stroke);border-radius:12px;overflow:hidden;background:#ffffff;display:flex;flex-direction:column;margin:0}
+.thumb-card img,.thumb-card .ph{width:100%;height:92px;object-fit:cover;display:block;background:rgba(40,181,173,.1)}
+.thumb-card .ph{display:grid;place-items:center;font-size:26px}
+.thumb-card .tb{padding:8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.thumb-card .tn{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb-card .tm{font-size:10.5px;color:var(--muted)}
+.thumb-card .btn{margin:0 8px 8px;min-height:40px}
+.demo-note{font-size:11.5px;color:var(--muted);line-height:1.5}
+.lec-empty{border:1px dashed var(--stroke-strong);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.6)}
+.lec-lock{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--stroke-strong);border-radius:14px;padding:16px;background:rgba(15,58,60,.02)}
+.lec-lock strong{font-size:15px}
+.lec-lock p{font-size:12.5px;color:var(--muted)}
+.paid-check{
+  display:flex;align-items:center;gap:10px;min-height:48px;border:1px solid var(--stroke);border-radius:12px;
+  padding:8px 12px;background:#ffffff;font-size:14.5px;font-weight:800;color:var(--text);cursor:pointer;width:100%;
+}
+.paid-check input{width:24px;height:24px;accent-color:#1fa8a1;flex:0 0 auto}
+.paid-line{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13.5px;font-weight:800;color:var(--text-dim)}
+.lec-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+@media (max-width:1000px){
+  .lecture-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ins-top{grid-template-columns:minmax(0,1fr)}
+  .cal-cell{min-height:92px}
+}
+@media (max-width:760px){
+  .home{gap:14px}
+  .mv-hero{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 14px 14px}
+  .mv-art{order:-1}
+  .mv-art svg{width:100%;height:104px;margin:0 auto}
+  .mv-copy .home-eyebrow{display:none}
+  .mv-copy .metis-lockup.lg{gap:8px}
+  .mv-copy .metis-lockup.lg .mk{width:44px!important;height:44px!important;flex:0 0 44px}
+  .metis-lockup.lg .metis-ko{font-size:10px;letter-spacing:.18em}
+  .metis-lockup.lg .metis-en{font-size:25px}
+  .mv-copy h1{font-size:20px;line-height:1.25;margin-top:6px}
+  .mv-copy .mv-lead{font-size:12.5px;margin-top:6px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mv-copy .home-rep{margin-top:8px;font-size:11.5px}
+  .mv-copy .home-rep .rep-n{font-size:14px}
+  .mv-tags{display:none}
+  .entry-title{margin-top:2px}
+  .entry-student{grid-template-columns:minmax(0,1fr);gap:6px;padding:16px;border-radius:20px}
+  .es-door{display:none}
+  .entry-student h3{font-size:21px}
+  .entry-student p{font-size:13px}
+  .lecture-grid{grid-template-columns:minmax(0,1fr)}
+  .cal-cell{min-height:64px;padding:3px;border-radius:10px}
+  .cal-date{min-width:0;min-height:26px;font-size:12px;padding:0 4px;align-self:stretch}
+  .cal-chip{padding:2px 3px;min-height:24px;border-radius:6px}
+  .cal-chip b{font-size:9px}
+  .cal-chip .cc-time{font-size:9px}
+  .cal-dow span{font-size:11px}
+  .week-item{grid-template-columns:auto minmax(0,1fr);gap:8px}
+  .week-item > .badge{display:none}
+  .lec-form .grid2,.lec-form .grid3{grid-template-columns:minmax(0,1fr)}
+  .thumb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:420px){
+  .entry-small{grid-template-columns:minmax(0,1fr)}
+  .mv-art svg{max-height:190px}
+}
+
 </style>
 </head>
 <body>
@@ -1854,6 +2082,51 @@ var USERS = {
   student: [{ id: 'ST-1', name: '교육생 (체험)' }]
 };
 
+/* 데모 일정 — 데모 모드에서 '오늘의 강의'가 항상 보이도록 오늘 기준 상대 날짜로 넣습니다.
+ * 실제 고객사명은 쓰지 않고 가상의 기업·공공기관으로 표시합니다. */
+(function seedDemoSchedule() {
+  function at(offset, h, m) {
+    var d = startOfDay(new Date());
+    d.setDate(d.getDate() + offset);
+    d.setHours(h, m || 0, 0, 0);
+    return isoLocal(d);
+  }
+  var rows = [
+    { n: 1, offset: 0, sh: 9, sm: 30, eh: 17, em: 30, title: '공공기관 보고서 작성 실무',
+      client: '공공기관 D', place: '정부서울청사 별관 교육실 2', room: '교육실 2', ins: 'IN-KIM', name: '김주현' },
+    { n: 2, offset: 1, sh: 10, sm: 0, eh: 17, em: 0, title: 'E사 팀장 리더십 워크숍',
+      client: 'E사', place: 'E사 연수원 대강의실', room: '대강의실', ins: 'IN-KIM', name: '김주현' },
+    { n: 3, offset: 2, sh: 14, sm: 0, eh: 18, em: 0, title: 'F사 성과면담 코칭',
+      client: 'F사', place: 'F사 본사 4층 회의실', room: '4층 회의실', ins: 'IN-LEE', name: '이도연' }
+  ];
+  ['공공기관 D', 'E사', 'F사'].forEach(function (name, i) {
+    DEMO.clients.push({ id: 'CL-DEMO-' + (i + 1), name: name });
+  });
+  rows.forEach(function (r) {
+    var cid = 'CO-DEMO-' + r.n;
+    var sid = 'S-CO-DEMO-' + r.n + '-1';
+    var start = at(r.offset, r.sh, r.sm);
+    var end = at(r.offset, r.eh, r.em);
+    DEMO.courses.push({
+      id: cid, title: r.title, client: r.client, clientId: 'CL-DEMO-' + r.n,
+      start: start, end: end, status: '확정', visibility: '공개',
+      location: r.place, manager: '메티스 운영팀', managerId: '', note: '데모 일정',
+      managerEmail: 'edu@metislab.co.kr', roomName: r.title
+    });
+    DEMO.sessions.push({
+      id: sid, courseId: cid, round: 1, start: start, end: end, location: r.place,
+      roomName: r.title + ' 1차', roomCode: '9' + (100 + r.n * 37), shareToken: 'demo' + r.n + 'token' + r.offset,
+      managerEmail: 'edu@metislab.co.kr', status: '확정', note: ''
+    });
+    DEMO.assignments.push({
+      id: 'AS-DEMO-' + r.n, courseId: cid, sessionId: sid,
+      instructorId: r.ins, instructorName: r.name, role: '주강사',
+      receiptStatus: '미제출', submittedAt: '', receiptCount: 0, reviewNote: '',
+      payConfirmed: false, payDate: '', payBy: ''
+    });
+  });
+})();
+
 /* ---------------------------------------------------------------------
    3. 어댑터 — 스네이크 케이스 / 한글 헤더를 표준 필드로 변환
    --------------------------------------------------------------------- */
@@ -1906,7 +2179,8 @@ var ALIASES = {
     size: ['size', '파일크기'],
     mime: ['mime', 'mime_type'],
     driveFileId: ['drive_file_id', '파일ID', '드라이브ID'],
-    uploadedAt: ['uploaded_at', '업로드일시', '업로드일']
+    uploadedAt: ['uploaded_at', '업로드일시', '업로드일'],
+    thumb: ['thumb', '썸네일', '미리보기']
   },
   instructors: {
     id: ['id', 'instructor_id', '강사ID'],
@@ -1946,7 +2220,8 @@ var ALIASES = {
     shareToken: ['share_token', '공유토큰'],
     managerEmail: ['manager_email', '담당자이메일'],
     status: ['status', '상태'],
-    note: ['note', '비고']
+    note: ['note', '비고'],
+    paid: ['paid', '기관입금', '기관입금완료', '입금완료', '입금']
   },
   materials: {
     id: ['id', 'material_id', '자료ID'],
@@ -2148,6 +2423,7 @@ function adapt(resource, raw) {
     out.driveFileId = out.driveFileId || '';
     out.instructorName = out.instructorName || '';
     out.instructorRole = out.instructorRole || '';
+    out.thumb = out.thumb || '';
   } else if (resource === 'sessions') {
     out.id = out.id === null ? '' : String(out.id);
     out.courseId = out.courseId ? String(out.courseId) : '';
@@ -2161,6 +2437,7 @@ function adapt(resource, raw) {
     out.managerEmail = out.managerEmail || '';
     out.status = mapValue(STATUS_MAP, out.status, '확정');
     out.note = out.note || '';
+    out.paid = out.paid === true || out.paid === 'TRUE' || out.paid === 'Y' || out.paid === 'y' || out.paid === '확인' || out.paid === '1';
   } else if (resource === 'materials') {
     out.id = out.id === null ? '' : String(out.id);
     out.sessionId = out.sessionId ? String(out.sessionId) : '';
@@ -3293,6 +3570,8 @@ function closeModal() {
   root.hidden = true;
   document.body.style.overflow = '';
   state.modalCourseId = null;
+  state.lectureSession = null;
+  state.settlementSession = null;
   var back = state.modalReturnFocus;
   if (back && typeof back.focus === 'function' && document.contains(back)) {
     try { back.focus(); } catch (e) { /* 무시 */ }
@@ -3524,6 +3803,7 @@ async function submitReceipt(assignmentId, file, amount, expenseDate, category) 
   if (!file) { toast('영수증 파일을 선택해 주세요.', 'warn'); return; }
   if (!(num(amount) > 0)) { toast('사용 금액을 입력해 주세요.', 'warn'); return; }
   if (!expenseDate) { toast('사용 일자를 입력해 주세요.', 'warn'); return; }
+  if (file.size > UPLOAD_MAX_BYTES) { toast('파일이 4MB를 넘어 보관할 수 없습니다. 더 작은 파일로 올려 주세요.', 'warn'); return; }
   var id = 'RC-' + Date.now() + '-' + Math.floor(Math.random() * 900 + 100);
   var now = isoLocal(new Date());
   try {
@@ -3935,7 +4215,10 @@ function assignmentsOf(sessionId) {
 }
 function receiptsOfSession(sessionId, assigns) {
   var ids = (assigns || assignmentsOf(sessionId)).map(function (a) { return a.id; });
+  /* 현장 사진(receipts.category='현장사진')은 증빙 사진으로 따로 보여 주고,
+   * 영수증 합계·3조건 판정에는 넣지 않습니다. ZIP에는 함께 담깁니다. */
   return Store.list('receipts').filter(function (r) {
+    if (r.category === '현장사진') { return false; }
     return r.sessionId === sessionId || ids.indexOf(r.assignmentId) !== -1;
   });
 }
@@ -4135,6 +4418,59 @@ function readFileText(file) {
   });
 }
 
+/* 업로드 추상 — 지금은 브라우저 안에서만 저장하는 데모 구현입니다.
+ * Apps Script/Drive 연결 시 아래 데모 분기 대신 DriveApp.getFolderById(드라이브폴더ID).createFile(blob)을
+ * 호출해 { fileId, url }을 받고, 같은 메타데이터(이름·용량·썸네일)를 시트 행에 저장하면 됩니다.
+ * (README 6장 Drive 업로드 경로 참고. 파일 본문은 4MB 이하만 보관합니다.) */
+var UPLOAD_MAX_BYTES = 4 * 1024 * 1024;
+
+function makeThumb(file) {
+  if (!file || !/^image\//.test(file.type || '')) { return Promise.resolve(''); }
+  return new Promise(function (resolve) {
+    try {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var scale = Math.min(1, 168 / Math.max(img.width, img.height));
+            var cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(img.width * scale));
+            cv.height = Math.max(1, Math.round(img.height * scale));
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            resolve(cv.toDataURL('image/jpeg', 0.72));
+          } catch (e) { resolve(''); }
+        };
+        img.onerror = function () { resolve(''); };
+        img.src = String(fr.result || '');
+      };
+      fr.onerror = function () { resolve(''); };
+      fr.readAsDataURL(file);
+    } catch (e) { resolve(''); }
+  });
+}
+
+function uploadFile(file, meta) {
+  meta = meta || {};
+  if (!file) { return Promise.reject(new Error('파일을 선택해 주세요.')); }
+  if (file.size > UPLOAD_MAX_BYTES) {
+    return Promise.reject(new Error('「' + file.name + '」은 4MB를 넘어 보관할 수 없습니다. 더 작은 파일로 올려 주세요.'));
+  }
+  if (Store.provider === 'appsScript') {
+    /* 실제 업로드 자리: Store.uploadFile(file) → Apps Script doPost(action:'uploadFile') */
+    return Promise.reject(new Error('파일 업로드는 Apps Script uploadFile 구현 후 사용하세요.'));
+  }
+  var id = meta.id || uid('FILE');
+  return Promise.all([readFileBytes(file), makeThumb(file)]).then(function (out) {
+    return FileVault.put(id, out[0], { type: file.type || 'application/octet-stream', name: file.name }).then(function () {
+      return {
+        id: id, name: file.name || 'file', size: file.size || 0,
+        mime: file.type || '', thumb: out[1] || '', demo: true
+      };
+    });
+  });
+}
+
 function blobDownload(blob, filename) {
   try {
     var url = URL.createObjectURL(blob);
@@ -4301,24 +4637,772 @@ function metisContactHTML() {
     '</footer>';
 }
 
+/* ---------------------------------------------------------------------
+   8-E-1. 홈 공통 도우미 (오늘의 강의 · 다가오는 강의 · 강사 캘린더)
+   --------------------------------------------------------------------- */
+function tKey(d) {
+  if (!d) { return ''; }
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function hm(d) { return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function koreanDate(d) {
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAYS[d.getDay()] + ')';
+}
+function shortDateKR(d) {
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' (' + WEEKDAYS[d.getDay()] + ')';
+}
+function sameDay(a, b) { return !!a && !!b && tKey(a) === tKey(b); }
+function dayDiffFromToday(d) {
+  return daysBetween(startOfDay(new Date()), startOfDay(d));
+}
+function whenLabel(d) {
+  var n = dayDiffFromToday(d);
+  if (n === 0) { return '오늘'; }
+  if (n === 1) { return '내일'; }
+  if (n === 2) { return '모레'; }
+  return n + '일 뒤 · ' + WEEKDAYS[d.getDay()] + '요일';
+}
+function shortTitle(title) {
+  var t = String(title || '').replace(/\s+/g, ' ').trim();
+  return t.length > 12 ? t.slice(0, 12) + '…' : t;
+}
+function lectureStatusOf(s) {
+  var st = parseDate(s.start), en = parseDate(s.end) || st, now = new Date();
+  if (!st) { return { label: '예정', cls: 'badge-info' }; }
+  if (now < st) { return { label: '예정', cls: 'badge-info' }; }
+  if (en && now > en) { return { label: '종료', cls: 'badge-plain' }; }
+  return { label: '진행 중', cls: 'badge-ok' };
+}
+function lectureLead(s) {
+  var assigns = assignmentsOf(s.id);
+  if (!assigns.length) { return null; }
+  var lead = assigns.filter(function (a) { return a.role === '주강사'; })[0];
+  return lead || assigns[0];
+}
+function publicLectures() {
+  return Store.list('sessions').filter(function (s) {
+    var c = courseOfSession(s);
+    return !!c && c.visibility === '공개' && c.status !== '취소';
+  }).sort(function (a, b) {
+    var da = parseDate(a.start), db = parseDate(b.start);
+    return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+  });
+}
+function staffView() { return !isStudent() && !state.guestMode; }
+
+function lectureRow(k, v) {
+  return '<div class="lc-row"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + '</span></div>';
+}
+function lectureCardHTML(s) {
+  var c = courseOfSession(s);
+  var lead = lectureLead(s);
+  var stt = lectureStatusOf(s);
+  var a = parseDate(s.start), b = parseDate(s.end);
+  var time = (a ? hm(a) : '–') + ' ~ ' + (b ? hm(b) : '–');
+  var place = s.location && s.location !== '미정' ? s.location : (c && c.location ? c.location : '미정');
+  return '<article class="lecture-card" data-session="' + esc(s.id) + '">' +
+    '<div class="lc-top"><span class="badge ' + stt.cls + '">' + stt.label + '</span>' +
+    '<span class="lc-time">' + esc(time) + '</span></div>' +
+    '<h3 class="lc-title">' + esc(c ? c.title : '(과정 정보 없음)') +
+    '<span class="lc-round">' + (num(s.round) || 1) + '차</span></h3>' +
+    '<div class="lc-rows">' +
+    lectureRow('기업', c ? c.client || '–' : '–') +
+    lectureRow('장소', place) +
+    lectureRow('강사', lead ? lead.instructorName + ' · ' + lead.role : '배정 전') +
+    '</div>' +
+    (staffView()
+      ? '<div class="lc-foot"><button class="btn btn-sm" type="button" data-action="open-lecture" data-id="' + esc(s.id) + '">강의 상세</button></div>'
+      : '') +
+    '</article>';
+}
+function homeTodayHTML() {
+  var now = new Date();
+  var key = tKey(now);
+  var list = publicLectures().filter(function (s) { return tKey(parseDate(s.start)) === key; });
+  var staff = staffView();
+  return '<section class="home-section today-section" id="home-today" aria-labelledby="today-title">' +
+    '<div class="home-section-head"><h2 id="today-title">오늘의 강의</h2>' +
+    '<span class="today-date">' + esc(koreanDate(now)) + '</span>' +
+    '<span class="card-note">강사 일정이 등록되면 바로 반영됩니다</span>' +
+    '<span class="spacer"></span>' +
+    (staff ? '<button class="btn btn-primary btn-sm" type="button" data-action="schedule-new">+ 일정 등록</button>' : '') +
+    '</div>' +
+    (list.length
+      ? '<div class="lecture-grid" aria-live="polite">' + list.map(lectureCardHTML).join('') + '</div>'
+      : '<div class="empty-state" aria-live="polite"><strong>오늘은 등록된 강의가 없습니다</strong>' +
+        '<p>강사님이 일정을 등록하면 오늘 메티스랩이 어디서 어떤 강의를 하는지 이 자리에 카드로 보입니다.</p>' +
+        (staff ? '<button class="btn" type="button" data-action="schedule-new">일정 등록</button>' : '') + '</div>') +
+    '</section>';
+}
+function homeUpcomingHTML() {
+  var today = startOfDay(new Date());
+  var groups = {};
+  publicLectures().forEach(function (s) {
+    var d = parseDate(s.start);
+    if (!d) { return; }
+    var diff = daysBetween(today, startOfDay(d));
+    if (diff <= 0 || diff > 90) { return; }
+    var k = tKey(d);
+    groups[k] = groups[k] || [];
+    groups[k].push(s);
+  });
+  var keys = Object.keys(groups).sort();
+  var body = keys.length
+    ? keys.slice(0, 10).map(function (k) {
+      var d = parseDate(k + 'T00:00');
+      return '<div class="up-group"><div class="up-head"><h3>' + esc(shortDateKR(d)) + '</h3>' +
+        '<span class="up-when">' + esc(whenLabel(d)) + '</span>' +
+        '<span class="card-note">' + groups[k].length + '건</span></div>' +
+        '<div class="lecture-grid">' + groups[k].map(lectureCardHTML).join('') + '</div></div>';
+    }).join('')
+    : '<div class="empty-state"><strong>예정된 강의가 없습니다</strong><p>다음 일정이 등록되면 내일·모레 카드로 이어서 보입니다.</p></div>';
+  return '<section class="home-section" aria-labelledby="up-title">' +
+    '<div class="home-section-head"><h2 id="up-title">다가오는 강의</h2>' +
+    '<span class="card-note">내일 · 모레 · 그 이후 날짜별로 모아 봅니다</span></div>' + body + '</section>';
+}
+
+/* ---------- 메타버스 캠퍼스 히어로 장면 (정적 이소메트릭 SVG + CSS 미세 애니메이션) ---------- */
+function metaverseScene() {
+  return '<svg viewBox="0 0 820 520" role="img" aria-label="교육장 입구와 강의실, 좌석, 스크린이 있는 메타버스 캠퍼스 조감 일러스트">' +
+    '<defs>' +
+    '<linearGradient id="mvSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef9f4"/></linearGradient>' +
+    '<linearGradient id="mvFloor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6fce8"/><stop offset="1" stop-color="#e3f5ef"/></linearGradient>' +
+    '<linearGradient id="mvWallL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8f6f1"/></linearGradient>' +
+    '<linearGradient id="mvWallR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2fbf7"/><stop offset="1" stop-color="#dcf0ea"/></linearGradient>' +
+    '<linearGradient id="mvScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6f8f2"/></linearGradient>' +
+    '<linearGradient id="mvDoor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8e33c"/><stop offset="1" stop-color="#28b5ad"/></linearGradient>' +
+    '<linearGradient id="mvAccent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6dc48"/><stop offset="1" stop-color="#28b5ad"/></linearGradient>' +
+    '<radialGradient id="mvHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8e33c" stop-opacity=".5"/><stop offset="1" stop-color="#c8e33c" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="mvLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e9ffc0" stop-opacity=".9"/><stop offset="1" stop-color="#e9ffc0" stop-opacity="0"/></radialGradient>' +
+    '<filter id="mvSoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0f3a38" flood-opacity=".14"/></filter>' +
+    '</defs>' +
+    '<rect x="14" y="10" width="792" height="500" rx="34" fill="url(#mvSky)" stroke="#dcebe9"/>' +
+    /* 바닥 판 */
+    '<path d="M410 286 L760 392 L410 496 L60 392 Z" fill="url(#mvFloor)" stroke="#bfe3dd" stroke-width="1.6"/>' +
+    '<g stroke="#cfe8e2" stroke-width="1" opacity=".75">' +
+    '<path d="M148 360 L440 448"/><path d="M236 332 L528 420"/><path d="M324 304 L616 392"/>' +
+    '<path d="M672 360 L380 448"/><path d="M584 332 L292 420"/><path d="M496 304 L204 392"/>' +
+    '</g>' +
+    /* 뒤쪽 벽 */
+    '<path d="M410 286 L60 392 L60 250 L410 144 Z" fill="url(#mvWallL)" stroke="#cfe8e2" stroke-width="1.4"/>' +
+    '<path d="M410 286 L760 392 L760 250 L410 144 Z" fill="url(#mvWallR)" stroke="#cfe8e2" stroke-width="1.4"/>' +
+    /* 조명 */
+    '<g class="mv-glow">' +
+    '<ellipse cx="250" cy="120" rx="120" ry="52" fill="url(#mvLamp)"/>' +
+    '<ellipse cx="560" cy="116" rx="130" ry="54" fill="url(#mvHalo)"/>' +
+    '</g>' +
+    '<circle cx="250" cy="96" r="7" fill="#f2ffd0" stroke="#c8e33c"/><circle cx="560" cy="92" r="7" fill="#f2ffd0" stroke="#c8e33c"/>' +
+    /* 왼쪽 벽 입장 문 */
+    '<path d="M150 356 L150 262 L248 230 L248 324 Z" fill="#dff3ec" stroke="#a9d8cf"/>' +
+    '<path d="M160 350 L160 268 L238 242 L238 324 Z" fill="url(#mvDoor)" opacity=".9" class="mv-glow"/>' +
+    '<path d="M199 344 L199 256" stroke="#ffffff" stroke-width="2.4" opacity=".7"/>' +
+    '<circle cx="226" cy="300" r="3.4" fill="#ffffff"/>' +
+    '<text x="158" y="222" transform="rotate(18 158 222)" font-size="15" font-weight="800" fill="#0b4f4b">교육생 입장</text>' +
+    /* 오른쪽 벽 스크린 */
+    '<path d="M452 292 L690 368 L690 282 L452 206 Z" fill="url(#mvScreen)" stroke="#a9d8cf" stroke-width="2"/>' +
+    '<g transform="rotate(17.2 470 250)">' +
+    '<text x="470" y="250" font-size="17" font-weight="800" fill="#0d6b64">오늘의 강의</text>' +
+    '<rect x="470" y="266" width="150" height="9" rx="4.5" fill="#c8e33c"/>' +
+    '<rect x="470" y="286" width="122" height="8" rx="4" fill="#28b5ad" opacity=".55"/>' +
+    '<rect x="470" y="304" width="168" height="8" rx="4" fill="#28b5ad" opacity=".35"/>' +
+    '<rect x="470" y="322" width="96" height="8" rx="4" fill="#28b5ad" opacity=".22"/>' +
+    '</g>' +
+    /* 무대 */
+    '<path d="M296 352 L492 408 L410 436 L214 380 Z" fill="#f0faf6" stroke="#bfe3dd"/>' +
+    '<path d="M214 380 L410 436 L410 456 L214 400 Z" fill="#d6efe8"/>' +
+    '<path d="M410 436 L492 408 L492 428 L410 456 Z" fill="#c6e8e0"/>' +
+    /* 연단 + 강사 */
+    '<path d="M360 372 L404 386 L404 414 L360 400 Z" fill="url(#mvAccent)" opacity=".9"/>' +
+    '<path d="M404 386 L424 379 L424 407 L404 414 Z" fill="#137a76"/>' +
+    '<circle cx="470" cy="338" r="11" fill="#1fa8a1"/><path d="M454 388 C454 362 486 362 486 388 L486 398 L454 398 Z" fill="#1fa8a1"/>' +
+    '<path d="M460 398 L480 398 L482 410 L458 410 Z" fill="#0d6b64"/>' +
+    '<path d="M486 366 L508 358" stroke="#1fa8a1" stroke-width="5" stroke-linecap="round"/>' +
+    /* 좌석 — 등받이 있는 의자 3열, 일부 좌석에는 교육생 */
+    '<g filter="url(#mvSoft)">' +
+    [[210, 405], [310, 405], [410, 405], [510, 405], [610, 405],
+     [280, 447], [380, 447], [480, 447], [580, 447],
+     [340, 482], [440, 482], [540, 482]].map(function (pt, idx) {
+      var x = pt[0], y = pt[1];
+      var person = [1, 3, 6, 10].indexOf(idx) !== -1;
+      var s = '<path d="M' + (x - 30) + ' ' + y + ' L' + x + ' ' + (y - 9) + ' L' + (x + 30) + ' ' + y + ' L' + x + ' ' + (y + 9) + ' Z" fill="#ffffff" stroke="#bfe3dd"/>' +
+        '<path d="M' + (x - 30) + ' ' + y + ' L' + x + ' ' + (y + 9) + ' L' + x + ' ' + (y + 21) + ' L' + (x - 30) + ' ' + (y + 12) + ' Z" fill="#dcefe9"/>' +
+        '<path d="M' + x + ' ' + (y + 9) + ' L' + (x + 30) + ' ' + y + ' L' + (x + 30) + ' ' + (y + 12) + ' L' + x + ' ' + (y + 21) + ' Z" fill="#cfe8e2"/>' +
+        /* 등받이 */
+        '<path d="M' + (x - 30) + ' ' + y + ' L' + x + ' ' + (y - 9) + ' L' + x + ' ' + (y - 34) + ' L' + (x - 30) + ' ' + (y - 25) + ' Z" fill="#f4fbf8" stroke="#cfe8e2"/>' +
+        '<path d="M' + x + ' ' + (y - 9) + ' L' + (x + 30) + ' ' + y + ' L' + (x + 30) + ' ' + (y - 25) + ' L' + x + ' ' + (y - 34) + ' Z" fill="#e8f6f1" stroke="#cfe8e2"/>';
+      if (person) {
+        s += '<circle cx="' + x + '" cy="' + (y - 40) + '" r="8" fill="' + (idx === 6 ? '#28b5ad' : idx === 10 ? '#7cb337' : '#1fa8a1') + '"/>' +
+          '<path d="M' + (x - 12) + ' ' + (y - 22) + ' C' + (x - 12) + ' ' + (y - 34) + ' ' + (x + 12) + ' ' + (y - 34) + ' ' + (x + 12) + ' ' + (y - 22) + ' L' + (x + 12) + ' ' + (y - 12) + ' L' + (x - 12) + ' ' + (y - 12) + ' Z" fill="' + (idx === 6 ? '#28b5ad' : '#137a76') + '"/>';
+      }
+      return s;
+    }).join('') +
+    '</g>' +
+    /* 접수 데스크 */
+    '<g>' +
+    '<path d="M92 420 L188 448 L188 472 L92 444 Z" fill="#ffffff" stroke="#bfe3dd"/>' +
+    '<path d="M188 448 L214 440 L214 464 L188 472 Z" fill="#e2f4ee"/>' +
+    '<rect x="96" y="430" width="76" height="7" rx="3.5" fill="#c8e33c" transform="rotate(16.5 96 430)"/>' +
+    '<text x="98" y="414" transform="rotate(16.5 98 414)" font-size="12" font-weight="800" fill="#0d6b64">안내 데스크</text>' +
+    '<circle cx="214" cy="414" r="8" fill="#28b5ad"/><path d="M204 446 C204 430 224 430 224 446 L224 452 L204 452 Z" fill="#28b5ad"/>' +
+    '</g>' +
+    /* 화분 */
+    '<g><path d="M700 430 L716 434 L716 452 L700 448 Z" fill="#e0f2eb"/><path d="M708 430 C700 412 712 400 716 392 C720 404 724 418 716 430 Z" fill="#a6dc48"/><path d="M708 430 C698 420 692 422 688 412 C700 408 708 418 710 428 Z" fill="#28b5ad" opacity=".8"/></g>' +
+    '<g><path d="M132 208 L146 212 L146 228 L132 224 Z" fill="#e0f2eb"/><path d="M139 208 C132 192 142 182 146 176 C149 186 152 198 145 208 Z" fill="#a6dc48"/></g>' +
+    /* 안내 표지판 */
+    '<g class="mv-float"><rect x="640" y="330" width="106" height="42" rx="12" fill="#ffffff" stroke="#bfe3dd"/>' +
+    '<circle cx="660" cy="351" r="7" fill="#28b5ad"/><text x="674" y="356" font-size="12.5" font-weight="800" fill="#0b4f4b">강의장 A</text></g>' +
+    '<g class="mv-float d1"><rect x="78" y="128" width="152" height="40" rx="12" fill="#ffffff" stroke="#bfe3dd"/>' +
+    '<circle cx="98" cy="148" r="5" fill="#12a89f" class="mv-blink"/><text x="112" y="153" font-size="12" font-weight="800" fill="#0b4f4b">오늘 3개 강의 · LIVE</text></g>' +
+    '<g class="mv-float d2"><rect x="560" y="150" width="132" height="40" rx="12" fill="#ffffff" stroke="#bfe3dd"/>' +
+    '<text x="578" y="175" font-size="12" font-weight="800" fill="#0b4f4b">입장 코드 4자리</text></g>' +
+    /* 입장 점선 */
+    '<path d="M410 500 C410 480 410 470 410 458" stroke="#28b5ad" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" opacity=".7"/>' +
+    '<circle cx="410" cy="504" r="5" fill="#c8e33c"/>' +
+    '</svg>';
+}
+
+function entryDoorSVG() {
+  return '<svg viewBox="0 0 150 170" aria-hidden="true" focusable="false">' +
+    '<defs><linearGradient id="edG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8e33c"/><stop offset="1" stop-color="#28b5ad"/></linearGradient>' +
+    '<radialGradient id="edH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8e33c" stop-opacity=".55"/><stop offset="1" stop-color="#c8e33c" stop-opacity="0"/></radialGradient></defs>' +
+    '<ellipse cx="75" cy="96" rx="62" ry="62" fill="url(#edH)" class="mv-glow"/>' +
+    '<path d="M34 152 L34 52 Q75 10 116 52 L116 152 Z" fill="#ffffff" stroke="#bfe3dd" stroke-width="2.5"/>' +
+    '<path d="M44 148 L44 56 Q75 22 106 56 L106 148 Z" fill="url(#edG)" opacity=".92"/>' +
+    '<path d="M75 148 L75 42" stroke="#ffffff" stroke-width="2.6" opacity=".7"/>' +
+    '<circle cx="94" cy="98" r="4" fill="#ffffff"/>' +
+    '<path d="M18 152 L132 152" stroke="#bcd9d4" stroke-width="4" stroke-linecap="round"/>' +
+    '<text x="75" y="166" text-anchor="middle" font-size="11" font-weight="800" fill="#0b4f4b">ENTER</text>' +
+    '</svg>';
+}
+
+/* ---------- 내 스케줄 (강사 모드 홈) ---------- */
+function myLectureSessions() {
+  var mine = {};
+  Store.list('assignments').forEach(function (a) {
+    if (String(a.instructorId) === String(state.userId)) { mine[String(a.sessionId || '')] = true; }
+  });
+  return Store.list('sessions').filter(function (s) { return mine[String(s.id)]; })
+    .sort(function (a, b) {
+      var da = parseDate(a.start), db = parseDate(b.start);
+      return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+    });
+}
+function shiftCal(delta) {
+  var base = state.cal ? new Date(state.cal.y, state.cal.m, 1) : new Date();
+  var next = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+  state.cal = { y: next.getFullYear(), m: next.getMonth() };
+  renderHome();
+}
+function calendarMonthLectures(y, m) {
+  var map = {};
+  myLectureSessions().forEach(function (s) {
+    var d = parseDate(s.start);
+    if (!d || d.getFullYear() !== y || d.getMonth() !== m) { return; }
+    var k = tKey(d);
+    map[k] = map[k] || [];
+    map[k].push(s);
+  });
+  return map;
+}
+function calendarHTML(y, m) {
+  var byKey = calendarMonthLectures(y, m);
+  var first = new Date(y, m, 1);
+  var days = new Date(y, m + 1, 0).getDate();
+  var today = new Date();
+  var html = '';
+  for (var i = 0; i < first.getDay(); i++) { html += '<div class="cal-cell blank" aria-hidden="true"></div>'; }
+  for (var day = 1; day <= days; day++) {
+    var d = new Date(y, m, day);
+    var key = tKey(d);
+    var list = byKey[key] || [];
+    var cls = 'cal-cell' + (sameDay(d, today) ? ' today' : '') + (startOfDay(d) < startOfDay(today) ? ' past' : '');
+    var chips = list.slice(0, 2).map(function (s) {
+      var c = courseOfSession(s);
+      var lead = lectureLead(s);
+      var a = parseDate(s.start), b = parseDate(s.end);
+      return '<button class="cal-chip" type="button" data-action="open-lecture" data-id="' + esc(s.id) + '" ' +
+        'aria-label="' + esc((c ? c.title : '강의') + ' ' + (a ? hm(a) : '') + ' ' + (lead ? lead.instructorName : '')) + '">' +
+        '<b>' + esc((function () {
+          var title = c ? c.title : '강의';
+          var token = c && c.client ? String(c.client).split(' ')[0] : '';
+          var prefix = token && String(title).indexOf(token) === -1 ? c.client + ' · ' : '';
+          return prefix + shortTitle(title);
+        })()) + '</b>' +
+        '<span class="cc-time">' + esc((a ? hm(a) : '') + (b ? '~' + hm(b) : '')) + '</span></button>';
+    }).join('');
+    var more = list.length > 2 ? '<span class="more">+' + (list.length - 2) + '</span>' : '';
+    html += '<div class="' + cls + '">' +
+      '<button class="cal-date" type="button" data-action="calendar-day" data-date="' + key + '" ' +
+      'aria-label="' + esc(koreanDate(d) + ' 새 일정 등록') + '">' + day + '</button>' + chips + more + '</div>';
+  }
+  var tail = (7 - ((first.getDay() + days) % 7)) % 7;
+  for (var t = 0; t < tail; t++) { html += '<div class="cal-cell blank" aria-hidden="true"></div>'; }
+  return html;
+}
+function weekLectures() {
+  var ws = startOfWeek(new Date());
+  var we = addDays(ws, 7);
+  return myLectureSessions().filter(function (s) {
+    var d = parseDate(s.start);
+    return d && d >= ws && d < we;
+  });
+}
+function weekListHTML() {
+  var list = weekLectures();
+  if (!list.length) {
+    return '<div class="empty-state"><strong>이번 주에 잡힌 강의가 없습니다</strong><p>빈 날짜를 눌러 새 일정을 등록할 수 있습니다.</p></div>';
+  }
+  return '<div class="week-list">' + list.map(function (s) {
+    var c = courseOfSession(s);
+    var d = parseDate(s.start), e = parseDate(s.end);
+    var stt = lectureStatusOf(s);
+    return '<button class="week-item" type="button" data-action="open-lecture" data-id="' + esc(s.id) + '">' +
+      '<span class="week-when"><b>' + esc(shortDateKR(d)) + '</b><span>' + esc((d ? hm(d) : '') + '~' + (e ? hm(e) : '')) + '</span></span>' +
+      '<span class="week-body"><span class="t">' + esc(c ? c.title : '강의') + ' · ' + (num(s.round) || 1) + '차</span>' +
+      '<span class="m">' + esc(c ? c.client : '') + ' · ' + esc(s.location && s.location !== '미정' ? s.location : '장소 미정') + '</span></span>' +
+      '<span class="badge ' + stt.cls + '">' + stt.label + '</span></button>';
+  }).join('') + '</div>';
+}
+function renderInstructorHome(host) {
+  var me = myProfile();
+  var name = me ? me.name : currentUser().name;
+  if (!state.cal) { var n = new Date(); state.cal = { y: n.getFullYear(), m: n.getMonth() }; }
+  var y = state.cal.y, m = state.cal.m;
+  var mine = myLectureSessions();
+  var thisMonth = mine.filter(function (s) {
+    var d = parseDate(s.start);
+    return d && d.getFullYear() === y && d.getMonth() === m;
+  });
+  var now = new Date();
+  var upcoming = thisMonth.filter(function (s) { var d = parseDate(s.start); return d && d > now; }).length;
+  var done = thisMonth.filter(function (s) { var d = parseDate(s.end) || parseDate(s.start); return d && d < now; }).length;
+  host.innerHTML = '<div class="home">' +
+    '<section class="ins-top">' +
+    '<div><span class="home-eyebrow">MY SCHEDULE · 기업교육 강사</span>' +
+    '<h1>' + esc(name) + ' 강사님의 스케줄</h1>' +
+    '<p>캘린더에서 강의를 확인하고, 빈 날짜를 눌러 새 일정을 등록하세요. 등록한 일정은 홈 랜딩의 오늘의 강의·다가오는 강의에 바로 반영됩니다.</p></div>' +
+    '<div class="cal-stats">' +
+    '<div class="cal-stat"><span class="k">이번 달 강의</span><b>' + thisMonth.length + '</b></div>' +
+    '<div class="cal-stat"><span class="k">예정</span><b>' + upcoming + '</b></div>' +
+    '<div class="cal-stat"><span class="k">완료</span><b>' + done + '</b></div>' +
+    '</div></section>' +
+    '<section class="home-section">' +
+    '<div class="home-section-head"><h2>내 스케줄 캘린더</h2><span class="card-note">강의 칩을 누르면 상세 · 빈 날짜를 누르면 새 일정</span>' +
+    '<span class="spacer"></span>' +
+    '<div class="cal-toolbar"><button class="btn btn-sm" type="button" data-action="cal-prev" aria-label="이전 달">◀</button>' +
+    '<h2>' + y + '년 ' + (m + 1) + '월</h2>' +
+    '<button class="btn btn-sm" type="button" data-action="cal-next" aria-label="다음 달">▶</button>' +
+    '<button class="btn btn-sm btn-ghost" type="button" data-action="cal-today">오늘</button>' +
+    '<button class="btn btn-primary btn-sm" type="button" data-action="schedule-new">+ 일정 등록</button></div></div>' +
+    '<div class="cal-wrap"><div class="cal-dow">' +
+    WEEKDAYS.map(function (w, i) { return '<span class="' + (i === 0 ? 'sun' : i === 6 ? 'sat' : '') + '">' + w + '</span>'; }).join('') +
+    '</div><div class="cal-grid" id="ins-calendar">' + calendarHTML(y, m) + '</div></div>' +
+    '</section>' +
+    '<section class="home-section"><div class="home-section-head"><h2>이번 주 내 강의</h2>' +
+    '<span class="card-note">' + esc(koreanDate(startOfWeek(now))) + ' 주간</span></div>' + weekListHTML() + '</section>' +
+    '</div>';
+}
+
+/* ---------- 일정 등록 ---------- */
+function canRegisterSchedule() { return !isStudent() && !state.guestMode; }
+function openScheduleForm(opts) {
+  opts = opts || {};
+  if (!canRegisterSchedule()) { toast('일정 등록은 관리자·강사만 가능합니다.', 'warn'); return; }
+  var date = opts.date || tKey(new Date());
+  var instructors = Store.list('instructors');
+  var meId = isInstructor() ? state.userId : (instructors[0] ? instructors[0].id : '');
+  var options = instructors.map(function (i) {
+    return '<option value="' + esc(i.id) + '"' + (String(i.id) === String(meId) ? ' selected' : '') + '>' + esc(i.name) + ' · ' + esc(i.role || '강사') + '</option>';
+  }).join('');
+  openModalDialog({
+    title: '강의 일정 등록',
+    sub: '등록하면 오늘의 강의와 내 캘린더에 바로 반영됩니다',
+    body: '<form class="lec-form" data-form="schedule-create" autocomplete="off">' +
+      '<div class="grid3">' +
+      '<div class="field"><label for="sc-date">날짜 *</label><input id="sc-date" name="date" class="input" type="date" value="' + esc(date) + '" required /></div>' +
+      '<div class="field"><label for="sc-start">시작 시간 *</label><input id="sc-start" name="startTime" class="input" type="time" value="10:00" required /></div>' +
+      '<div class="field"><label for="sc-end">종료 시간 *</label><input id="sc-end" name="endTime" class="input" type="time" value="17:00" required /></div>' +
+      '</div>' +
+      '<div class="field"><label for="sc-title">과정명 *</label><input id="sc-title" name="title" class="input" type="text" placeholder="예: 신입사원 온보딩" maxlength="60" required /></div>' +
+      '<div class="grid2">' +
+      '<div class="field"><label for="sc-client">기업(고객)명 *</label><input id="sc-client" name="client" class="input" type="text" placeholder="예: B사" maxlength="40" required /></div>' +
+      '<div class="field"><label for="sc-round">차수</label><input id="sc-round" name="round" class="input" type="number" min="1" step="1" value="1" /></div>' +
+      '</div>' +
+      '<div class="grid2">' +
+      '<div class="field"><label for="sc-place">장소</label><input id="sc-place" name="place" class="input" type="text" placeholder="예: B사 연수원 1강의실" maxlength="60" /></div>' +
+      '<div class="field"><label for="sc-room">강의실</label><input id="sc-room" name="room" class="input" type="text" placeholder="예: 1강의실 · 3층" maxlength="40" /></div>' +
+      '</div>' +
+      '<div class="grid2">' +
+      '<div class="field"><label for="sc-instructor">담당 강사</label><select id="sc-instructor" name="instructorId" class="select">' + options + '</select></div>' +
+      '<div class="field"><label for="sc-role">역할</label><select id="sc-role" name="role" class="select"><option>주강사</option><option>보조강사</option></select></div>' +
+      '</div>' +
+      '<p class="demo-note">데모 모드에서는 이 브라우저(localStorage)에만 저장됩니다. Apps Script 연결 시 courses · sessions · assignments 시트에 저장됩니다.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="submit">일정 등록</button>' +
+      '<button class="btn btn-ghost" type="button" data-action="close-modal">취소</button></div>' +
+      '<p class="hall-err" id="sc-err" role="alert"></p></form>'
+  });
+}
+async function createSchedule(form) {
+  var errEl = $('#sc-err');
+  function fail(msg) { if (errEl) { errEl.textContent = msg; } toast(msg, 'warn'); }
+  var date = (form.querySelector('[name="date"]').value || '').trim();
+  var st = (form.querySelector('[name="startTime"]').value || '').trim();
+  var en = (form.querySelector('[name="endTime"]').value || '').trim();
+  var title = (form.querySelector('[name="title"]').value || '').trim();
+  var client = (form.querySelector('[name="client"]').value || '').trim();
+  var place = (form.querySelector('[name="place"]').value || '').trim();
+  var room = (form.querySelector('[name="room"]').value || '').trim();
+  var round = Math.max(1, num(form.querySelector('[name="round"]').value) || 1);
+  var insId = form.querySelector('[name="instructorId"]').value;
+  var role = form.querySelector('[name="role"]').value;
+  if (!date || !st || !en) { fail('날짜와 시작·종료 시간을 입력해 주세요.'); return; }
+  if (en <= st) { fail('종료 시간은 시작 시간보다 늦어야 합니다.'); return; }
+  if (!title) { fail('과정명을 입력해 주세요.'); return; }
+  if (!client) { fail('기업(고객)명을 입력해 주세요.'); return; }
+  var ins = Store.get('instructors', insId);
+  if (!ins) { fail('담당 강사를 선택해 주세요.'); return; }
+  if (isInstructor() && String(ins.id) !== String(state.userId)) { fail('강사는 본인 일정만 등록할 수 있습니다.'); return; }
+  var startISO = date + 'T' + st;
+  var endISO = date + 'T' + en;
+  var courseId = 'CO-L' + Date.now().toString(36).toUpperCase();
+  var sessionId = 'S-' + courseId + '-' + round;
+  var location = place || '미정';
+  var clientId = '';
+  var known = Store.list('clients').filter(function (x) { return x.name === client; })[0];
+  if (known) { clientId = known.id; }
+  var course = {
+    id: courseId, title: title, client: client, clientId: clientId,
+    start: startISO, end: endISO, status: '확정', visibility: '공개',
+    location: location, manager: currentUser().name, managerId: '', note: '강사 일정 등록',
+    managerEmail: '', roomName: (room || title)
+  };
+  var session = {
+    id: sessionId, courseId: courseId, round: round, start: startISO, end: endISO,
+    location: location + (room && place ? ' · ' + room : (room ? ' · ' + room : '')),
+    roomName: (room || title) + ' ' + round + '차', roomCode: randomCode(), shareToken: randomToken(),
+    managerEmail: '', status: '확정', note: ''
+  };
+  var assignment = {
+    id: 'AS-L' + Date.now().toString(36).toUpperCase(), courseId: courseId, sessionId: sessionId,
+    instructorId: ins.id, instructorName: ins.name, role: role,
+    receiptStatus: '미제출', submittedAt: '', receiptCount: 0, reviewNote: '',
+    payConfirmed: false, payDate: '', payBy: ''
+  };
+  try {
+    if (!known) {
+      await Store.upsert('clients', { id: 'CL-L' + Date.now().toString(36).toUpperCase(), name: client }).catch(function () {});
+    }
+    await Store.upsert('courses', course);
+    await Store.upsert('sessions', session);
+    await Store.upsert('assignments', assignment);
+    state.cal = { y: parseDate(startISO).getFullYear(), m: parseDate(startISO).getMonth() };
+    closeModal();
+    renderAll();
+    toast('일정을 등록했습니다. 오늘의 강의·캘린더에 반영되었습니다.', 'ok');
+  } catch (err) {
+    toast(err && err.message ? err.message : '일정 등록에 실패했습니다.', 'error');
+  }
+}
+
+/* ---------- 강의 상세 (일정 · 교재 · 정산 서류) ---------- */
+function canManageLecture(s) {
+  var c = courseOfSession(s);
+  if (!c) { return false; }
+  if (isAdmin() || state.role === 'manager') { return canSeeCourse(c); }
+  return isInstructor() && Store.list('assignments').some(function (a) {
+    return String(a.sessionId) === String(s.id) && String(a.instructorId) === String(state.userId);
+  });
+}
+function lectureStatusBadge(s, st) {
+  var label = '제출 전', cls = 'badge-plain';
+  if (st.assigns.length && st.assigns.every(function (a) { return a.receiptStatus !== '미제출'; })) {
+    label = '제출됨'; cls = 'badge-info';
+  }
+  if (s.paid) { label = '입금 확인'; cls = 'badge-ok'; }
+  return '<span class="badge ' + cls + '">' + label + '</span>';
+}
+function openLecture(sessionId) {
+  var s = sessionById(sessionId);
+  if (!s) { toast('강의를 찾을 수 없습니다.', 'warn'); return; }
+  if (!staffView()) { toast('강의 상세는 관리자·강사만 볼 수 있습니다.', 'warn'); return; }
+  if (!canManageLecture(s)) { toast('이 강의를 볼 권한이 없습니다.', 'warn'); return; }
+  var c = courseOfSession(s);
+  state.lectureSession = sessionId;
+  state.settlementSession = null;
+  state.lectureTab = 'schedule';
+  openModalDialog({
+    title: (c ? c.title : '강의') + ' · ' + (num(s.round) || 1) + '차',
+    sub: (c ? c.client + ' · ' : '') + fmtRange(s.start, s.end) + ' · ' + (s.location || ''),
+    body: lectureBodyHTML(s),
+    foot: '<button class="btn btn-ghost" type="button" data-action="close-modal">닫기</button>'
+  });
+}
+function lectureBodyHTML(s) {
+  var tab = state.lectureTab || 'schedule';
+  var tabs = [['schedule', '일정'], ['materials', '교재'], ['settle', '정산 서류']].map(function (t) {
+    return '<button class="lec-tab" type="button" role="tab" data-action="lecture-tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0] ? 'true' : 'false') + '">' + t[1] + '</button>';
+  }).join('');
+  var panel = tab === 'materials' ? lectureMaterialsPanel(s) : (tab === 'settle' ? lectureSettlePanel(s) : lectureSchedulePanel(s));
+  return '<div class="lec-tabs" role="tablist" aria-label="강의 상세">' + tabs + '</div><div class="lec-panel">' + panel + '</div>';
+}
+function renderLectureBody() {
+  var s = state.lectureSession ? sessionById(state.lectureSession) : null;
+  var body = $('#modal-body');
+  if (s && body) { body.innerHTML = lectureBodyHTML(s); }
+}
+function lectureSchedulePanel(s) {
+  var c = courseOfSession(s);
+  var canEdit = canManageLecture(s);
+  var a = parseDate(s.start), b = parseDate(s.end);
+  var lead = lectureLead(s);
+  var assigns = assignmentsOf(s.id);
+  var head = '<div class="lec-status">' +
+    '<span class="badge ' + lectureStatusOf(s).cls + '">' + lectureStatusOf(s).label + '</span>' +
+    '<span class="card-note">' + esc(fmtRange(s.start, s.end)) + '</span>' +
+    (PERM.canSeeRoomCode(c) ? '<span class="badge badge-plain">입장 코드 ' + esc(s.roomCode || '----') + '</span>' : '') +
+    '</div>';
+  var info = '<div class="lec-block"><h3>현재 일정</h3><div class="lc-rows">' +
+    lectureRow('날짜', a ? koreanDate(a) : '–') +
+    lectureRow('시간', (a ? hm(a) : '–') + ' ~ ' + (b ? hm(b) : '–')) +
+    lectureRow('기업', c ? c.client : '–') +
+    lectureRow('장소', s.location || '–') +
+    lectureRow('강사', assigns.length ? assigns.map(function (x) { return x.instructorName + '(' + x.role + ')'; }).join(', ') : '배정 전') +
+    '</div></div>';
+  if (!canEdit) { return head + info; }
+  var options = Store.list('instructors').map(function (i) {
+    return '<option value="' + esc(i.id) + '"' + (lead && String(lead.instructorId) === String(i.id) ? ' selected' : '') + '>' + esc(i.name) + '</option>';
+  }).join('');
+  var form = '<div class="lec-block"><h3>일정 수정</h3><form class="lec-form" data-form="lecture-save" data-id="' + esc(s.id) + '">' +
+    '<div class="grid3">' +
+    '<div class="field"><label for="ls-date">날짜</label><input id="ls-date" name="date" class="input" type="date" value="' + esc(a ? tKey(a) : '') + '" /></div>' +
+    '<div class="field"><label for="ls-start">시작</label><input id="ls-start" name="startTime" class="input" type="time" value="' + esc(a ? hm(a) : '10:00') + '" /></div>' +
+    '<div class="field"><label for="ls-end">종료</label><input id="ls-end" name="endTime" class="input" type="time" value="' + esc(b ? hm(b) : '17:00') + '" /></div>' +
+    '</div>' +
+    '<div class="grid2">' +
+    '<div class="field"><label for="ls-client">기업(고객)명</label><input id="ls-client" name="client" class="input" type="text" value="' + esc(c ? c.client : '') + '" /></div>' +
+    '<div class="field"><label for="ls-round">차수</label><input id="ls-round" name="round" class="input" type="number" min="1" value="' + (num(s.round) || 1) + '" /></div>' +
+    '</div>' +
+    '<div class="grid2">' +
+    '<div class="field"><label for="ls-place">장소</label><input id="ls-place" name="place" class="input" type="text" value="' + esc(s.location && s.location !== '미정' ? s.location : '') + '" /></div>' +
+    '<div class="field"><label for="ls-room">강의실</label><input id="ls-room" name="room" class="input" type="text" value="' + esc(s.roomName || '') + '" /></div>' +
+    '</div>' +
+    '<div class="grid2">' +
+    '<div class="field"><label for="ls-instructor">담당 강사</label><select id="ls-instructor" name="instructorId" class="select">' + options + '</select></div>' +
+    '<div class="field"><label for="ls-role">역할</label><select id="ls-role" name="role" class="select">' +
+    ['주강사', '보조강사'].map(function (r) { return '<option' + (lead && lead.role === r ? ' selected' : '') + '>' + r + '</option>'; }).join('') +
+    '</select></div>' +
+    '</div>' +
+    '<div><button class="btn btn-primary" type="submit">저장</button></div>' +
+    '<p class="demo-note">데모 모드에서는 이 브라우저에만 저장됩니다. 저장하면 홈 랜딩 카드와 캘린더에 함께 반영됩니다.</p>' +
+    '</form></div>';
+  return head + info + form;
+}
+function lectureMaterialsPanel(s) {
+  var c = courseOfSession(s);
+  var list = materialsOf(s.id);
+  var canUpload = PERM.canUploadMaterial(c);
+  var upload = canUpload ? '<form class="lec-form" data-form="lecture-material-upload" data-session="' + esc(s.id) + '">' +
+    '<div class="grid2">' +
+    '<div class="field"><label for="lm-files">교재 파일 (여러 개 선택 가능)</label><input id="lm-files" name="files" class="input" type="file" multiple /></div>' +
+    '<div class="field"><label for="lm-kind">구분</label><select id="lm-kind" name="kind" class="select"><option>교재</option><option>실습자료</option></select></div>' +
+    '</div>' +
+    '<div><button class="btn btn-primary" type="submit">교재 올리기</button></div>' +
+    '<p class="demo-note">데모 모드에서는 이 브라우저에만 저장됩니다. 교육생 방의 자료실과 같은 저장소라, 올린 교재는 교육생 화면에 바로 보입니다. 파일은 4MB 이하만 보관합니다.</p>' +
+    '</form>' : '<p class="demo-note">교재 업로드는 관리자·교육담당자·주강사(본인 배정 과정)만 가능합니다. 교육생은 내려받기만 합니다.</p>';
+  var rows = list.length ? '<div class="file-list">' + list.map(function (m) {
+    var canDelete = isAdmin() || state.role === 'manager' || (isInstructor() && m.uploader === currentUser().name);
+    return '<div class="file-row"><span class="ico" aria-hidden="true">' + (m.kind === '교재' ? '📘' : '🧪') + '</span>' +
+      '<span class="grow"><span class="nm">' + esc(m.name) + '</span>' +
+      '<span class="mt">' + esc(m.kind) + ' · ' + esc(fmtBytes(m.size)) + ' · ' + esc(fmtDT(m.uploadedAt)) + ' · ' + esc(m.uploader || '–') + '</span></span>' +
+      '<button class="btn btn-sm" type="button" data-action="download-material" data-id="' + esc(m.id) + '">다운로드</button>' +
+      (canDelete ? '<button class="btn btn-sm btn-danger" type="button" data-action="material-delete" data-id="' + esc(m.id) + '">삭제</button>' : '') +
+      '</div>';
+  }).join('') + '</div>' : '<div class="lec-empty">아직 등록된 교재가 없습니다.</div>';
+  return '<div class="lec-block"><h3>교재 등록</h3>' + upload + '</div>' +
+    '<div class="lec-block"><h3>등록된 교재 (' + list.length + ')</h3>' + rows + '</div>';
+}
+function photoAssignmentOf(s) {
+  var assigns = assignmentsOf(s.id);
+  if (isInstructor()) {
+    var mine = assigns.filter(function (a) { return String(a.instructorId) === String(state.userId); })[0];
+    if (mine) { return mine; }
+  }
+  return assigns.filter(function (a) { return a.role === '주강사'; })[0] || assigns[0] || null;
+}
+function lectureSettlePanel(s) {
+  var c = courseOfSession(s);
+  var st = sessionSettlement(s);
+  var end = parseDate(s.end) || parseDate(s.start);
+  var ended = end ? new Date() > end : false;
+  var head = '<div class="lec-status">' + lectureStatusBadge(s, st) +
+    '<span class="card-note">' + (st.assigns.length ? st.assigns.length + '명 배정 · 영수증 ' + st.receipts.length + '건' : '강사 미배정') + '</span></div>';
+  if (!ended) {
+    return head + paidRowHTML(s) +
+      '<div class="lec-lock"><strong>강의 종료 후 제출할 수 있습니다</strong>' +
+      '<p>종료 ' + esc(fmtRange(s.start, s.end)) + ' — 종료 뒤에 영수증·현장 사진 제출과 정산 발송이 열립니다.</p></div>' +
+      '<div class="lec-block"><h3>제출 현황</h3><div class="lec-empty">' +
+      (st.assigns.length ? st.assigns.map(function (a) { return esc(a.instructorName) + ' · ' + esc(a.role) + ' · ' + esc(a.receiptStatus); }).join('<br>') : '배정된 강사가 없습니다.') +
+      '</div></div>';
+  }
+  return head + settlementHTML(s) + lectureReceiptBlock(s, c) + lecturePhotoBlock(s);
+}
+function lectureReceiptBlock(s, c) {
+  var assigns = assignmentsOf(s.id);
+  if (!assigns.length) { return ''; }
+  var rows = assigns.filter(function (a) { return canViewReceipt(a, c); }).map(function (a) {
+    var rs = Store.list('receipts').filter(function (r) { return r.assignmentId === a.id && r.category !== '현장사진'; });
+    var files = rs.map(function (r) {
+      return '<button class="chip" type="button" data-action="download-receipt-file" data-id="' + esc(r.id) + '">' + esc(r.category) + ' ' + esc(fmtWon(r.amount)) + ' ↓</button>';
+    }).join(' ');
+    return '<div class="file-row"><span class="grow"><span class="nm">' + esc(a.instructorName) + ' · ' + esc(a.role) + '</span>' +
+      '<span class="mt">' + esc(a.receiptStatus) + ' · 영수증 ' + rs.length + '건 ' + (files ? '· ' + files : '') + '</span></span>' +
+      (canUploadReceipt(a) ? '<button class="btn btn-sm btn-primary" type="button" data-action="upload" data-id="' + esc(a.id) + '">영수증 올리기</button>' : '') +
+      '</div>';
+  }).join('');
+  return '<div class="lec-block"><h3>영수증 제출</h3><div class="file-list">' + rows + '</div>' +
+    '<p class="demo-note">여러 건을 나누어 올릴 수 있습니다. 금액·사용일자를 함께 제출하면 정산 ZIP·CSV에 그대로 반영됩니다. 파일은 4MB 이하만 보관합니다.</p></div>';
+}
+function lecturePhotoBlock(s) {
+  var c = courseOfSession(s);
+  var target = photoAssignmentOf(s);
+  var photos = Store.list('receipts').filter(function (r) { return r.sessionId === s.id && r.category === '현장사진'; });
+  var canUpload = !!target && (isAdmin() || state.role === 'manager' || (isInstructor() && String(target.instructorId) === String(state.userId)));
+  var form = canUpload ? '<form class="lec-form" data-form="photo-upload" data-session="' + esc(s.id) + '" data-assignment="' + esc(target.id) + '">' +
+    '<div class="field"><label for="ph-files">현장 사진 (여러 장 선택 가능)</label><input id="ph-files" name="files" class="input" type="file" multiple accept="image/*" /></div>' +
+    '<div><button class="btn btn-primary" type="submit">사진 올리기</button></div></form>'
+    : '<p class="demo-note">현장 사진은 배정 강사·관리자만 올릴 수 있습니다.' + (target ? '' : ' 강사를 먼저 배정해 주세요.') + '</p>';
+  var thumbs = photos.length ? '<div class="thumb-grid">' + photos.map(function (p) {
+    var canDelete = isAdmin() || state.role === 'manager' || (isInstructor() && p.instructorId === state.userId);
+    return '<figure class="thumb-card">' +
+      (p.thumb ? '<img src="' + p.thumb + '" alt="' + esc(p.fileName) + ' 미리보기" loading="lazy" />' : '<span class="ph" aria-hidden="true">🖼️</span>') +
+      '<figcaption class="tb"><span class="tn">' + esc(p.fileName) + '</span><span class="tm">' + esc(fmtBytes(p.size)) + ' · ' + esc(fmtDT(p.uploadedAt)) + '</span></figcaption>' +
+      (canDelete ? '<button class="btn btn-sm btn-danger" type="button" data-action="photo-delete" data-id="' + esc(p.id) + '">삭제</button>' : '') +
+      '</figure>';
+  }).join('') + '</div>' : '<div class="lec-empty">등록된 현장 사진이 없습니다.</div>';
+  return '<div class="lec-block"><h3>현장 사진 (' + photos.length + ')</h3>' + form +
+    '<p class="demo-note">데모 모드에서는 이 브라우저에만 저장됩니다. 파일은 4MB 이하만 보관하며, 미리보기 썸네일은 작게 저장됩니다.</p>' + thumbs + '</div>';
+}
+
+/* ---------- 강의 상세 저장 · 삭제 · 입금 체크 ---------- */
+async function saveLecture(form) {
+  var id = form.getAttribute('data-id');
+  var s = sessionById(id);
+  if (!s) { return; }
+  if (!canManageLecture(s)) { toast('이 강의를 수정할 권한이 없습니다.', 'warn'); return; }
+  var c = courseOfSession(s);
+  var date = (form.querySelector('[name="date"]').value || '').trim();
+  var st = (form.querySelector('[name="startTime"]').value || '').trim();
+  var en = (form.querySelector('[name="endTime"]').value || '').trim();
+  var client = (form.querySelector('[name="client"]').value || '').trim();
+  var place = (form.querySelector('[name="place"]').value || '').trim();
+  var room = (form.querySelector('[name="room"]').value || '').trim();
+  var round = Math.max(1, num(form.querySelector('[name="round"]').value) || 1);
+  var insId = form.querySelector('[name="instructorId"]').value;
+  var role = form.querySelector('[name="role"]').value;
+  if (!date || !st || !en) { toast('날짜와 시작·종료 시간을 입력해 주세요.', 'warn'); return; }
+  if (en <= st) { toast('종료 시간은 시작 시간보다 늦어야 합니다.', 'warn'); return; }
+  if (!client) { toast('기업(고객)명을 입력해 주세요.', 'warn'); return; }
+  var ins = Store.get('instructors', insId);
+  if (!ins) { toast('담당 강사를 선택해 주세요.', 'warn'); return; }
+  var startISO = date + 'T' + st;
+  var endISO = date + 'T' + en;
+  try {
+    await Store.upsert('sessions', Object.assign({}, s, {
+      start: startISO, end: endISO, round: round,
+      location: place || '미정', roomName: room || s.roomName
+    }));
+    if (c) {
+      var first = (num(s.round) || 1) === 1 || sessionsOf(c.id).length <= 1;
+      var patch = { client: client, location: place || c.location, roomName: room || c.roomName };
+      if (first) { patch.start = startISO; patch.end = endISO; }
+      var known = Store.list('clients').filter(function (x) { return x.name === client; })[0];
+      if (known) { patch.clientId = known.id; }
+      await Store.upsert('courses', Object.assign({}, c, patch));
+    }
+    var assigns = assignmentsOf(s.id);
+    var target = assigns.filter(function (a) { return a.role === '주강사'; })[0] || assigns[0];
+    if (target) {
+      await Store.upsert('assignments', Object.assign({}, target, {
+        instructorId: ins.id, instructorName: ins.name, role: role
+      }));
+    }
+    state.cal = { y: parseDate(startISO).getFullYear(), m: parseDate(startISO).getMonth() };
+    renderAll();
+    renderLectureBody();
+    toast('일정을 저장했습니다. 홈 랜딩과 캘린더에 반영되었습니다.', 'ok');
+  } catch (err) {
+    toast(err && err.message ? err.message : '일정 저장에 실패했습니다.', 'error');
+  }
+}
+
+async function deleteMaterial(id) {
+  var m = Store.get('materials', id);
+  if (!m) { return; }
+  var allowed = isAdmin() || state.role === 'manager' || (isInstructor() && m.uploader === currentUser().name);
+  if (!allowed) { toast('이 교재를 삭제할 권한이 없습니다.', 'warn'); return; }
+  try {
+    await Store.remove('materials', id);
+    botIndexCache[m.sessionId] = null;
+    renderAll();
+    renderLectureBody();
+    if (state.room) { renderRoom(); }
+    toast('교재를 삭제했습니다.', 'ok');
+  } catch (err) {
+    toast(err && err.message ? err.message : '교재 삭제에 실패했습니다.', 'error');
+  }
+}
+
+async function deletePhoto(id) {
+  var r = Store.get('receipts', id);
+  if (!r || r.category !== '현장사진') { return; }
+  var allowed = isAdmin() || state.role === 'manager' || (isInstructor() && String(r.instructorId) === String(state.userId));
+  if (!allowed) { toast('이 사진을 삭제할 권한이 없습니다.', 'warn'); return; }
+  try {
+    await Store.remove('receipts', id);
+    var a = Store.get('assignments', r.assignmentId);
+    if (a) {
+      var rows = Store.list('receipts').filter(function (x) { return x.assignmentId === a.id; });
+      await Store.upsert('assignments', Object.assign({}, a, {
+        receiptCount: rows.length,
+        receiptStatus: rows.length ? a.receiptStatus : '미제출'
+      })).catch(function () {});
+    }
+    renderAll();
+    renderLectureBody();
+    toast('현장 사진을 삭제했습니다.', 'ok');
+  } catch (err) {
+    toast(err && err.message ? err.message : '사진 삭제에 실패했습니다.', 'error');
+  }
+}
+
+async function togglePaid(el, id) {
+  var s = sessionById(id);
+  if (!s) { return; }
+  if (!(isAdmin() || state.role === 'manager')) {
+    if (el) { el.checked = !!s.paid; }
+    toast('기관 입금 확인은 관리자·교육담당자만 체크할 수 있습니다.', 'warn');
+    return;
+  }
+  var next = !!(el && el.checked);
+  try {
+    await Store.upsert('sessions', Object.assign({}, s, { paid: next }));
+    renderAll();
+    if (state.lectureSession === id) { renderLectureBody(); }
+    else if (state.settlementSession === id) { openSettlement(id); }
+    toast(next ? '기관 입금 완료로 표시했습니다.' : '기관 입금 표시를 해제했습니다.', 'ok');
+  } catch (err) {
+    if (el) { el.checked = !next; }
+    toast(err && err.message ? err.message : '입금 표시를 저장하지 못했습니다.', 'error');
+  }
+}
+
+/* ---------- 공개 홈 (랜딩) ---------- */
 function renderHome() {
   var host = $('#view-home');
   if (!host) { return; }
-  var courses = homeCourses();
+  if (isInstructorRole()) { renderInstructorHome(host); return; }
   var ins = homeInstructors();
-  var staff = !isStudent();
-  var cards = courses.length ? courses.map(function (c) {
-    var s = sessionsOf(c.id)[0] || null;
-    return '<article class="home-course">' +
-      '<div class="row"><span class="badge badge-info">' + esc(c.status) + '</span>' +
-      '<span class="badge badge-plain">' + esc(c.client) + '</span></div>' +
-      '<h3>' + esc(c.title) + '</h3>' +
-      '<p class="meta">' + esc(s ? fmtRange(s.start, s.end) : fmtRange(c.start, c.end)) + '</p>' +
-      '<p class="meta">' + esc(s ? s.location || c.location : c.location) + '</p>' +
-      '<button class="btn btn-sm" type="button" data-action="home-enter-course" data-id="' + esc(c.id) + '">이 과정 입장 안내</button>' +
-      '</article>';
-  }).join('') : '<div class="empty">아직 공개된 과정이 없습니다.</div>';
-
+  var staff = staffView();
   var people = ins.length ? ins.map(function (p) {
     var courses = Store.list('courses').filter(function (c) {
       if (c.visibility !== '공개') { return false; }
@@ -4354,32 +5438,42 @@ function renderHome() {
 
   host.innerHTML =
     '<div class="home">' +
-    '<section class="home-hero">' +
-    '<div class="home-hero-text">' +
-    '<span class="home-eyebrow">METIS LAB · 기업교육 · 경영자문 · 심사 · 컨설팅</span>' +
-    metisLockup('lg', 74) +
-    '<h1>사람과 조직의 다음 장을<br>교육으로 설계합니다</h1>' +
-    '<p>메티스경영연구소는 기업교육과 경영자문, 심사, 컨설팅을 함께합니다. 과정을 등록하면 과정 방이 열리고, ' +
-    '교육생은 입장 코드로 들어와 교재와 실습자료를 받고 질문합니다. 강사 배정과 영수증 정산은 한 화면에서 끝납니다.</p>' +
+    '<section class="home-hero mv-hero">' +
+    '<div class="mv-copy">' +
+    '<span class="home-eyebrow">METIS LAB · METAVERSE CAMPUS</span>' +
+    metisLockup('lg', 68) +
+    '<h1>메타버스 캠퍼스에서,<br>교육은 현장에서 시작됩니다</h1>' +
+    '<p class="mv-lead">오늘 메티스경영연구소가 어디서 어떤 강의를 하는지 한눈에 보고, 이름만으로 강의장에 들어섭니다.</p>' +
     '<p class="home-rep"><span class="rep-k">대표 · 경영학박사</span><span class="rep-n">이화자</span></p>' +
-    '<div class="home-cta">' +
-    '<button class="hall-enter" type="button" data-action="home-enter">교육생으로 입장</button>' +
-    '<button class="btn" type="button" data-action="home-instructor">강사 등록</button>' +
-    (staff ? '<button class="btn btn-ghost" type="button" data-action="home-portal">대시보드로 가기</button>' : '') +
+    '<div class="mv-tags"><span class="mv-tag"><span class="dot" aria-hidden="true"></span>오늘의 강의 · 내일의 일정</span>' +
+    '<span class="mv-tag">교육생 · 관리자 · 기업교육 강사 입장</span></div>' +
     '</div>' +
-    '<p class="home-note">강사님은 ‘강사 등록’에서 내 정보를 먼저 등록할 수 있습니다.</p>' +
-    '</div>' +
-    '<div class="home-hero-art">' + heroArt() + '</div>' +
+    '<div class="home-hero-art mv-art">' + metaverseScene() + '</div>' +
     '</section>' +
+
+    '<section class="entry-block" aria-labelledby="entry-title">' +
+    '<h2 class="entry-title" id="entry-title">어디로 입장하시겠습니까?</h2>' +
+    '<article class="entry-student">' +
+    '<div class="es-door" aria-hidden="true">' + entryDoorSVG() + '</div>' +
+    '<div class="es-body"><span class="es-tag">교육생 · 가장 먼저</span>' +
+    '<h3>교육생 입장</h3>' +
+    '<p>이름 또는 닉네임으로 입장합니다. 과정 안내의 4자리 입장 코드만 있으면 됩니다.</p>' +
+    '<button class="hall-enter entry-btn" type="button" data-action="home-enter">교육생으로 입장</button>' +
+    '<p class="card-note">이름 또는 닉네임으로 입장 · 교재와 실습자료는 방 안에서 받습니다</p></div>' +
+    '</article>' +
+    '<div class="entry-small">' +
+    '<article class="entry-mini"><h3>관리자 입장</h3><p>과정·차수·강사 배정과 정산을 관리합니다.</p>' +
+    '<button class="btn btn-ghost entry-mini-btn" type="button" data-action="home-portal">관리자로 입장</button></article>' +
+    '<article class="entry-mini"><h3>기업교육 강사 입장</h3><p>내 스케줄 캘린더에서 일정·교재·정산 서류를 관리합니다.</p>' +
+    '<button class="btn btn-ghost entry-mini-btn" type="button" data-action="entry-instructor">강사로 입장</button></article>' +
+    '</div></section>' +
+
+    homeTodayHTML() +
+    homeUpcomingHTML() +
 
     '<section class="home-section">' +
     '<div class="home-section-head"><h2>사업 영역</h2><span class="card-note">강의 · 자문 · 심사 · 컨설팅</span></div>' +
     '<div class="home-areas">' + areas + '</div>' +
-    '</section>' +
-
-    '<section class="home-section">' +
-    '<div class="home-section-head"><h2>진행 중인 교육 과정</h2><span class="card-note">공개 과정만 표시됩니다</span></div>' +
-    '<div class="home-courses">' + cards + '</div>' +
     '</section>' +
 
     '<section class="home-section">' +
@@ -4390,7 +5484,7 @@ function renderHome() {
     '<section class="home-section">' +
     '<div class="home-section-head"><h2>이용 흐름</h2></div>' +
     '<div class="home-steps">' +
-    '<div class="home-step"><span class="n">1</span><strong>등록</strong><p>관리자가 과정과 차수를 등록하면 과정 방과 입장 코드가 만들어집니다.</p></div>' +
+    '<div class="home-step"><span class="n">1</span><strong>등록</strong><p>관리자나 강사가 과정과 일정을 등록하면 과정 방과 입장 코드가 만들어집니다.</p></div>' +
     '<div class="home-step"><span class="n">2</span><strong>입장</strong><p>교육생은 이름과 입장 코드로 방에 들어가 조를 고릅니다.</p></div>' +
     '<div class="home-step"><span class="n">3</span><strong>자료·정산</strong><p>교재·실습자료를 받고, 강사 영수증은 정산 자료로 모여 담당자에게 전달됩니다.</p></div>' +
     '</div>' +
@@ -5592,6 +6686,17 @@ function settleRowsHTML(st) {
     }).join('') + '</tbody></table></div>';
 }
 
+/* 기관 입금 확인 — 차수 1건당 체크 하나. 관리자·교육담당자만 체크, 강사는 읽기 전용 */
+function paidRowHTML(s) {
+  var canCheck = isAdmin() || state.role === 'manager';
+  if (!canCheck) {
+    return s.paid ? '<div class="paid-line"><span class="badge badge-ok">입금 완료</span><span>기관 입금 확인됨</span></div>' : '';
+  }
+  return '<label class="paid-check"><input type="checkbox" data-action="paid-toggle" data-id="' + esc(s.id) + '"' +
+    (s.paid ? ' checked' : '') + ' aria-label="기관 입금 완료" /><span>기관 입금 완료</span>' +
+    (s.paid ? '<span class="badge badge-ok">입금 완료</span>' : '') + '</label>';
+}
+
 function settlementHTML(s) {
   var st = sessionSettlement(s);
   var c = courseOfSession(s);
@@ -5651,6 +6756,7 @@ function settlementHTML(s) {
     '</div>' : '';
 
   return '<div class="settlement">' +
+    paidRowHTML(s) +
     heads +
     '<div class="card" style="padding:14px;margin-top:10px"><h3 class="section-title">전원 제출 판정</h3>' + settleChecklist(st) + '</div>' +
     '<div class="card" style="padding:14px;margin-top:10px"><h3 class="section-title">제출 현황</h3>' + summary + settleRowsHTML(st) + actions + linkBox + '</div>' +
@@ -5664,6 +6770,7 @@ function openSettlement(sessionId) {
   if (!s) { return; }
   var c = courseOfSession(s);
   if (!PERM.canViewSettlement(c)) { toast('정산 자료를 볼 권한이 없습니다.', 'warn'); return; }
+  state.lectureSession = null;
   openModalDialog({
     title: '정산 자료 · ' + roomNameOf(s),
     sub: (c ? c.title + ' · ' : '') + (num(s.round) || 1) + '차 · ' + fmtRange(s.start, s.end),
@@ -5723,6 +6830,15 @@ function buildSettlementZip(sessionId, scope) {
   var files = [];
   var idx = 0;
   var tasks = [];
+  if (scope !== 'extra') {
+    Store.list('receipts').filter(function (r) { return r.sessionId === sessionId && r.category === '현장사진'; })
+      .forEach(function (ph, i) {
+        var seq = String(i + 1).padStart(2, '0');
+        tasks.push(receiptBytes(ph, c, s).then(function (out) {
+          files.push({ name: '99_현장사진_' + seq + '_' + safeName(ph.fileName || 'photo'), data: out.bytes });
+        }));
+      });
+  }
   st.rows.forEach(function (r) {
     var list = scope === 'extra' ? r.extra : r.first;
     list.forEach(function (rc) {
@@ -6178,11 +7294,23 @@ function bindMetaverse() {
     var id = t.getAttribute('data-id');
     var ACTIONS = {
       'home-enter': function () { openHall(); },
+      'entry-admin': function () { setRole('admin', 'admin-1'); goTab('dashboard'); },
+      'entry-instructor': function () { setRole('lead', 'IN-KIM'); goTab('home'); },
+      'schedule-new': function () { openScheduleForm({}); },
+      'calendar-day': function () { openScheduleForm({ date: t.getAttribute('data-date') }); },
+      'cal-prev': function () { shiftCal(-1); },
+      'cal-next': function () { shiftCal(1); },
+      'cal-today': function () { state.cal = { y: new Date().getFullYear(), m: new Date().getMonth() }; renderHome(); },
+      'open-lecture': function () { openLecture(id); },
+      'lecture-tab': function () { state.lectureTab = t.getAttribute('data-tab') || 'schedule'; renderLectureBody(); },
+      'material-delete': function () { deleteMaterial(id); },
+      'photo-delete': function () { deletePhoto(id); },
+      'paid-toggle': function () { togglePaid(t, id); },
       'home-instructor': function () {
         if (isStudent()) { return; }
         goTab('instructor');
       },
-      'home-portal': function () { goTab('dashboard'); },
+      'home-portal': function () { setRole('admin', 'admin-1'); goTab('dashboard'); },
       'home-course': function () { goTab('courses'); },
       'home-enter-course': function () { openHall(); },
       'open-inquiry': function () { openInquiry(id); },
@@ -6430,9 +7558,103 @@ function bindMetaverse() {
     if (!kind) { return; }
     var mine = ['material-upload', 'post-create', 'post-comment', 'qa-create', 'qa-answer', 'chat-send',
       'bot-ask', 'manager-email', 'instructor-save', 'course-create', 'session-create', 'group-create',
-      'poll-create', 'faq-create', 'inquiry-create'];
+      'poll-create', 'faq-create', 'inquiry-create',
+      'schedule-create', 'lecture-save', 'lecture-material-upload', 'photo-upload'];
     if (mine.indexOf(kind) === -1) { return; }
     e.preventDefault();
+
+    if (kind === 'schedule-create') {
+      createSchedule(form);
+      return;
+    }
+
+    if (kind === 'lecture-save') {
+      saveLecture(form);
+      return;
+    }
+
+    if (kind === 'lecture-material-upload') {
+      var lmsid = form.getAttribute('data-session');
+      var lms = sessionById(lmsid);
+      var lmc = lms ? courseOfSession(lms) : null;
+      if (!lms || !PERM.canUploadMaterial(lmc)) { toast('교재를 올릴 권한이 없습니다.', 'warn'); return; }
+      var lmInput = form.querySelector('[name="files"]');
+      var lmFiles = lmInput && lmInput.files ? Array.prototype.slice.call(lmInput.files) : [];
+      if (!lmFiles.length) { toast('교재 파일을 선택해 주세요.', 'warn'); return; }
+      var lmKind = form.querySelector('[name="kind"]');
+      (async function () {
+        var saved = 0, skipped = 0;
+        for (var i = 0; i < lmFiles.length; i++) {
+          var f = lmFiles[i];
+          try {
+            var rec = await uploadFile(f);
+            var text = '';
+            if (/^(text\/|application\/csv)/.test(f.type || '') || /\.(txt|csv|md)$/i.test(f.name)) {
+              text = String(await readFileText(f)).slice(0, 4000);
+            }
+            await Store.upsert('materials', {
+              id: uid('MT'), sessionId: lmsid, courseId: lms.courseId,
+              kind: (lmKind && lmKind.value) || '교재', name: f.name,
+              size: rec.size, uploader: currentUser().name, uploadedAt: isoLocal(new Date()),
+              driveFileId: '', mime: rec.mime, text: text
+            });
+            saved++;
+          } catch (err) {
+            skipped++;
+            toast(err && err.message ? err.message : '교재 업로드에 실패했습니다.', 'warn');
+          }
+        }
+        botIndexCache[lmsid] = null;
+        if (state.room) { renderRoom(); }
+        renderAll();
+        renderLectureBody();
+        if (saved) { toast('교재 ' + saved + '개를 올렸습니다.' + (skipped ? ' (' + skipped + '개 제외)' : '') + ' — 교육생 자료실에도 바로 보입니다.', 'ok'); }
+      })();
+      return;
+    }
+
+    if (kind === 'photo-upload') {
+      var phsid = form.getAttribute('data-session');
+      var phaid = form.getAttribute('data-assignment');
+      var phs = sessionById(phsid);
+      var pha = Store.get('assignments', phaid);
+      if (!phs || !pha) { toast('사진을 올릴 강의 정보를 찾을 수 없습니다.', 'warn'); return; }
+      var phc = courseOfSession(phs);
+      var phAllowed = isAdmin() || state.role === 'manager' || (isInstructor() && String(pha.instructorId) === String(state.userId));
+      if (!phAllowed) { toast('현장 사진은 배정 강사·관리자만 올릴 수 있습니다.', 'warn'); return; }
+      var phInput = form.querySelector('[name="files"]');
+      var phFiles = phInput && phInput.files ? Array.prototype.slice.call(phInput.files) : [];
+      if (!phFiles.length) { toast('사진을 선택해 주세요.', 'warn'); return; }
+      (async function () {
+        var saved = 0;
+        for (var i = 0; i < phFiles.length; i++) {
+          var f = phFiles[i];
+          try {
+            var rec = await uploadFile(f);
+            await Store.upsert('receipts', {
+              id: uid('RC'), assignmentId: pha.id, courseId: pha.courseId, sessionId: phsid,
+              instructorId: pha.instructorId, instructorName: pha.instructorName, instructorRole: pha.role,
+              category: '현장사진', fileName: f.name, amount: 0,
+              expenseDate: isoLocal(new Date()).slice(0, 10), size: rec.size, mime: rec.mime,
+              driveFileId: '', uploadedAt: isoLocal(new Date()), thumb: rec.thumb
+            });
+            saved++;
+          } catch (err) {
+            toast(err && err.message ? err.message : '사진 업로드에 실패했습니다.', 'warn');
+          }
+        }
+        if (saved) {
+          var rows = Store.list('receipts').filter(function (r) { return r.assignmentId === pha.id; });
+          await Store.upsert('assignments', Object.assign({}, pha, {
+            receiptStatus: '제출', submittedAt: isoLocal(new Date()), receiptCount: rows.length, reviewNote: ''
+          })).catch(function () {});
+          toast('현장 사진 ' + saved + '장을 올렸습니다.', 'ok');
+        }
+        renderAll();
+        renderLectureBody();
+      })();
+      return;
+    }
 
     if (kind === 'material-upload') {
       var sid = form.getAttribute('data-session');
@@ -6442,6 +7664,7 @@ function bindMetaverse() {
       var fileInput = form.querySelector('input[type="file"]');
       var file = fileInput && fileInput.files && fileInput.files[0];
       if (!file) { toast('파일을 선택해 주세요.', 'warn'); return; }
+      if (file.size > UPLOAD_MAX_BYTES) { toast('파일이 4MB를 넘어 보관할 수 없습니다. 더 작은 파일로 올려 주세요.', 'warn'); return; }
       var kindSel = form.querySelector('[name="kind"]');
       var nameInput = form.querySelector('[name="name"]');
       var mid = uid('MT');
@@ -6831,6 +8054,17 @@ function renderAll() {
   applyRoleChrome();
 }
 
+function setRole(role, userId) {
+  state.role = role;
+  var list = USERS[role] || [];
+  state.userId = userId || (list.length ? list[0].id : 'admin-1');
+  var sel = $('#role-select');
+  if (sel) { sel.value = role; }
+  if (role === 'student') { state.guestMode = false; state.tab = 'home'; goTab('home'); }
+  else { goTab(state.tab); }
+  renderAll();
+}
+
 function applyRoleChrome() {
   var body = document.body;
   var studentChrome = isStudent() || state.guestMode;
@@ -6848,12 +8082,7 @@ function applyRoleChrome() {
 function bindEvents() {
   /* 역할 · 사용자 전환 */
   $('#role-select').addEventListener('change', function (e) {
-    state.role = e.target.value;
-    var list = USERS[state.role] || [];
-    state.userId = list.length ? list[0].id : 'admin-1';
-    if (state.role === 'student') { state.guestMode = false; goTab('home'); }
-    else { goTab(state.tab); }
-    renderAll();
+    setRole(e.target.value);
     toast('역할을 ' + roleLabel(state.role) + '로 전환했습니다.', 'ok');
   });
   $('#user-select').addEventListener('change', function (e) {
@@ -7129,13 +8358,10 @@ async function boot() {
     closeModal: closeModal,
     goTab: goTab,
     sync: syncData,
-    setRole: function (role, userId) {
-      state.role = role;
-      state.userId = userId || (USERS[role] && USERS[role][0] ? USERS[role][0].id : 'admin-1');
-      $('#role-select').value = role;
-      if (role === 'student') { state.guestMode = false; goTab('home'); }
-      renderAll();
-    },
+    setRole: function (role, userId) { setRole(role, userId); },
+    openLecture: openLecture,
+    openScheduleForm: openScheduleForm,
+    uploadFile: uploadFile,
     visibleAssignments: visibleAssignments,
     canViewReceipt: canViewReceipt,
     canSeePayment: canSeePayment,

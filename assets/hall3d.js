@@ -273,7 +273,7 @@
           '" ry="' + px(Math.max(1, p.ry)) + '" fill="' + (p.fill || 'none') + '"/>');
       } else if (p.type === 'text') {
         out.push('<text x="' + px(p.x) + '" y="' + px(p.y) + '" fill="' + (p.fill || '#fff') +
-          '" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="' + px(p.size) +
+          '" font-family="Paperlogy, Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-size="' + px(p.size) +
           '" font-weight="' + (p.weight || '700') + '" text-anchor="' + (p.align === 'center' ? 'middle' : 'start') +
           '" dominant-baseline="middle">' + escXml(p.text) + '</text>');
       } else if (p.type === 'vignette') {
