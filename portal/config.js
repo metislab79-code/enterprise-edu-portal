@@ -10,7 +10,7 @@ window.PORTAL_CONFIG = {
   버전: '1.0.0',
 
   /* 데이터 소스 모드
-   * 'auto'       : endpoint가 비어 있으면 데모, 값이 있으면 Apps Script 시도 후 실패 시 데모로 자동 전환
+   * 'auto'       : endpoint가 비어 있으면 데모, 값이 있으면 구글 시트에 저장 (연결 실패 시 저장 불가를 알림)
    * 'demo'       : 항상 데모 데이터 (오프라인 시연용)
    * 'appsScript' : Apps Script 웹 앱만 사용 */
   데이터소스: 'auto',
@@ -19,10 +19,15 @@ window.PORTAL_CONFIG = {
    * 예: 'https://script.google.com/macros/s/XXXX/exec'
    * 비밀키가 아닌 공개 엔드포인트이므로 이곳에 둘 수 있습니다.
    * 비워 두면 데모 데이터 모드로 동작합니다. */
-  endpoint: '',
+  endpoint: 'https://script.google.com/macros/s/AKfycbyyXc64aoq5d0IgCre5PduepNEhQ6Dz3ub98c5kdPBuF4fOF6Rw-c-m0ZLR2eD4D3wx/exec',
 
-  /* 요청 제한 시간(ms) — 초과하면 데모 모드로 자동 전환합니다. */
-  요청제한시간: 4000,
+  /* 메타버스 강의장 실시간 주소 (Firebase Realtime Database 주소)
+   * 예: 'https://내프로젝트-default-rtdb.firebaseio.com'
+   * 비워 두면 같은 PC에서 연 창끼리만 서로 보입니다. */
+  실시간주소: '',
+
+  /* 요청 제한 시간(ms)  */
+  요청제한시간: 20000,
 
   /* 데모 모드에서 로컬 변경 사항을 저장하는 localStorage 키 */
   저장키: 'edu-portal-demo-v1',
