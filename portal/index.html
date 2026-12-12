@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com http://127.0.0.1:* http://localhost:*; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com http://127.0.0.1:* http://localhost:*; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
@@ -2104,7 +2104,7 @@ form:has(select[name="kind"]):not(:has(option.opt-link:checked)) .f-link { displ
 <input type="file" id="material-file" hidden />
 <input type="file" id="receipt-multi-file" hidden multiple />
 
-<script src="config.js?v=20261213"></script>
+<script src="config.js?v=20261213b"></script>
 <script src="assets/room3d.js"></script>
 <script src="assets/zip.js"></script>
 <script src="assets/voice-meeting.js"></script>
@@ -10997,50 +10997,33 @@ function startRemoteSync() {
 }
 
 /* ---------- 로그인 (서버 연결 시) ---------- */
-/* 관리자 로그인 — 등록된 구글 계정 하나만 들어옵니다. 계정 확인은 서버가 구글에 직접 합니다. */
-var gsiLoading = null;
-function loadGoogleSignIn() {
-  if (window.google && window.google.accounts && window.google.accounts.id) { return Promise.resolve(); }
-  if (gsiLoading) { return gsiLoading; }
-  gsiLoading = new Promise(function (resolve, reject) {
-    var tag = document.createElement('script');
-    tag.src = 'https://accounts.google.com/gsi/client';
-    tag.async = true;
-    tag.onload = function () { resolve(); };
-    tag.onerror = function () { gsiLoading = null; reject(new Error('구글 로그인 화면을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')); };
-    document.head.appendChild(tag);
-  });
-  return gsiLoading;
-}
+/* 관리자 로그인 — 아이디·비밀번호는 서버(스크립트 속성)에서만 확인합니다. */
 function openAdminLogin() {
-  var clientId = String(CFG.구글클라이언트ID || '').trim();
   openModalDialog({
     title: '관리자 로그인',
-    sub: '관리자로 등록된 구글 계정으로만 들어올 수 있습니다',
-    body: clientId
-      ? '<div id="al-google" style="min-height:44px"></div><p class="hall-err" id="al-err" role="alert" aria-live="polite"></p>'
-      : '<p class="hall-err" role="alert">관리자 구글 로그인 설정이 아직 없습니다. config.js 의 구글클라이언트ID 를 넣어 주세요.</p>',
+    sub: '관리자 아이디와 비밀번호를 입력해 주세요',
+    body: '<form id="al-form">' +
+      '<div class="field"><label for="al-id">아이디</label><input id="al-id" class="input" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="60" required /></div>' +
+      '<div class="field"><label for="al-pw">비밀번호</label><input id="al-pw" class="input" type="password" autocomplete="current-password" maxlength="200" required /></div>' +
+      '<p class="hall-err" id="al-err" role="alert" aria-live="polite"></p>' +
+      '<button class="btn btn-primary" id="al-submit" type="submit">로그인</button></form>',
     foot: '<button class="btn" type="button" data-action="close-modal">닫기</button>'
   });
-  if (!clientId) { return; }
-  var err = $('#al-err');
-  loadGoogleSignIn().then(function () {
-    var host = $('#al-google');
-    if (!host) { return; }
-    window.google.accounts.id.initialize({
-      client_id: clientId,
-      auto_select: false,
-      cancel_on_tap_outside: true,
-      callback: function (res) {
-        if (err) { err.textContent = '확인하는 중입니다…'; }
-        Store.login({ action: 'loginAdmin', idToken: res && res.credential }).then(function () {
-          closeModal();
-          openAdminWindow();
-        }).catch(function (ex) { if (err) { err.textContent = ex.message; } });
-      }
+  $('#al-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var button = $('#al-submit'), err = $('#al-err');
+    err.textContent = '';
+    button.disabled = true;
+    Store.login({ action: 'loginAdmin', id: $('#al-id').value.trim(), password: $('#al-pw').value }).then(function () {
+      closeModal();
+      openAdminWindow();
+    }).catch(function (ex) {
+      err.textContent = ex.message;
+      button.disabled = false;
+      var pw = $('#al-pw'); if (pw) { pw.value = ''; pw.focus(); }
     });
-    window.google.accounts.id.renderButton(host, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ko', width: 260 });
-  }).catch(function (ex) { if (err) { err.textContent = ex.message; } });
+  });
+  setTimeout(function () { var el = $('#al-id'); if (el) { el.focus(); } }, 60);
 }
 function remoteInstructorLogin(form) {
   var err = $('#ig-err');
