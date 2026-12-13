@@ -5841,11 +5841,13 @@ function openScheduleForm(opts) {
     title: '강의 일정 등록',
     sub: '등록하면 오늘의 강의와 내 캘린더에 바로 반영됩니다',
     body: '<form class="lec-form" data-form="schedule-create" autocomplete="off">' +
-      '<div class="grid3">' +
-      '<div class="field"><label for="sc-date">날짜 *</label><input id="sc-date" name="date" class="input" type="date" value="' + esc(date) + '" required /></div>' +
+      '<div class="grid2">' +
+      '<div class="field"><label for="sc-date">시작일 *</label><input id="sc-date" name="date" class="input" type="date" value="' + esc(date) + '" required /></div>' +
+      '<div class="field"><label for="sc-end-date">종료일 *</label><input id="sc-end-date" name="endDate" class="input" type="date" value="' + esc(date) + '" min="' + esc(date) + '" required /></div>' +
       '<div class="field"><label for="sc-start">시작 시간 *</label><input id="sc-start" name="startTime" class="input" type="time" value="10:00" required /></div>' +
       '<div class="field"><label for="sc-end">종료 시간 *</label><input id="sc-end" name="endTime" class="input" type="time" value="17:00" required /></div>' +
       '</div>' +
+      '<p class="card-note" style="margin:-4px 0 8px">여러 날 강의는 종료일을 마지막 날로 고르세요. 시작 시간은 첫날, 종료 시간은 마지막 날 기준입니다.</p>' +
       '<div class="field"><label for="sc-title">과정명 *</label><input id="sc-title" name="title" class="input" type="text" placeholder="예: 신입사원 온보딩" maxlength="60" value="' + esc(preTitle) + '" required /></div>' +
       '<div class="grid2">' +
       '<div class="field"><label for="sc-client">기관(고객사)명 *</label><input id="sc-client" name="client" class="input" type="text" list="client-names" placeholder="예: B사" maxlength="40" value="' + esc(preClient) + '" required /></div>' +
@@ -5870,6 +5872,7 @@ async function createSchedule(form) {
   var errEl = $('#sc-err');
   function fail(msg) { if (errEl) { errEl.textContent = msg; } toast(msg, 'warn'); }
   var date = (form.querySelector('[name="date"]').value || '').trim();
+  var endDate = (form.querySelector('[name="endDate"]').value || '').trim() || date;
   var st = (form.querySelector('[name="startTime"]').value || '').trim();
   var en = (form.querySelector('[name="endTime"]').value || '').trim();
   var title = (form.querySelector('[name="title"]').value || '').trim();
@@ -5883,14 +5886,15 @@ async function createSchedule(form) {
   var assistIds = checkedAssistIds(form);
   var groupCount = num(form.querySelector('[name="groupCount"]').value);
   if (!date || !st || !en) { fail('날짜와 시작·종료 시간을 입력해 주세요.'); return; }
-  if (en <= st) { fail('종료 시간은 시작 시간보다 늦어야 합니다.'); return; }
+  if (endDate < date) { fail('종료일은 시작일과 같거나 뒤여야 합니다.'); return; }
+  if (endDate === date && en <= st) { fail('종료 시간은 시작 시간보다 늦어야 합니다.'); return; }
   if (!title) { fail('과정명을 입력해 주세요.'); return; }
   if (!client) { fail('기업(고객)명을 입력해 주세요.'); return; }
   var ins = Store.get('instructors', insId);
   if (!ins) { fail('담당 강사를 선택해 주세요.'); return; }
   if (isInstructor() && String(ins.id) !== String(state.userId)) { fail('강사는 본인 일정만 등록할 수 있습니다.'); return; }
   var startISO = date + 'T' + st;
-  var endISO = date + 'T' + en;
+  var endISO = endDate + 'T' + en;
   var courseId = 'CO-L' + Date.now().toString(36).toUpperCase();
   var sessionId = 'S-' + courseId + '-' + round;
   var location = place || '미정';
@@ -6075,7 +6079,7 @@ function lectureSchedulePanel(s) {
     (PERM.canSeeRoomCode(c) ? '<span class="badge badge-plain">입장 코드 ' + esc(s.roomCode || '----') + '</span>' : '') +
     '</div>';
   var info = '<div class="lec-block"><h3>현재 일정</h3><div class="lc-rows">' +
-    lectureRow('날짜', a ? koreanDate(a) : '–') +
+    lectureRow('날짜', a ? koreanDate(a) + (b && tKey(b) !== tKey(a) ? ' ~ ' + koreanDate(b) + ' (' + (Math.round((startOfDay(b) - startOfDay(a)) / 86400000) + 1) + '일)' : '') : '–') +
     lectureRow('시간', (a ? hm(a) : '–') + ' ~ ' + (b ? hm(b) : '–')) +
     lectureRow('기업', clientLabel(c)) +
     lectureRow('장소', s.location || '–') +
@@ -6087,10 +6091,11 @@ function lectureSchedulePanel(s) {
     return '<option value="' + esc(i.id) + '"' + (lead && String(lead.instructorId) === String(i.id) ? ' selected' : '') + '>' + esc(i.name) + '</option>';
   }).join('');
   var form = '<div class="lec-block"><h3>일정 수정</h3><form class="lec-form" data-form="lecture-save" data-id="' + esc(s.id) + '">' +
-    '<div class="grid3">' +
-    '<div class="field"><label for="ls-date">날짜</label><input id="ls-date" name="date" class="input" type="date" value="' + esc(a ? tKey(a) : '') + '" /></div>' +
-    '<div class="field"><label for="ls-start">시작</label><input id="ls-start" name="startTime" class="input" type="time" value="' + esc(a ? hm(a) : '10:00') + '" /></div>' +
-    '<div class="field"><label for="ls-end">종료</label><input id="ls-end" name="endTime" class="input" type="time" value="' + esc(b ? hm(b) : '17:00') + '" /></div>' +
+    '<div class="grid2">' +
+    '<div class="field"><label for="ls-date">시작일</label><input id="ls-date" name="date" class="input" type="date" value="' + esc(a ? tKey(a) : '') + '" /></div>' +
+    '<div class="field"><label for="ls-end-date">종료일</label><input id="ls-end-date" name="endDate" class="input" type="date" value="' + esc(b ? tKey(b) : (a ? tKey(a) : '')) + '" min="' + esc(a ? tKey(a) : '') + '" /></div>' +
+    '<div class="field"><label for="ls-start">시작 시간</label><input id="ls-start" name="startTime" class="input" type="time" value="' + esc(a ? hm(a) : '10:00') + '" /></div>' +
+    '<div class="field"><label for="ls-end">종료 시간</label><input id="ls-end" name="endTime" class="input" type="time" value="' + esc(b ? hm(b) : '17:00') + '" /></div>' +
     '</div>' +
     '<div class="grid2">' +
     '<div class="field"><label for="ls-client">기업(고객)명</label><input id="ls-client" name="client" class="input" type="text" value="' + esc(c ? c.client : '') + '" /></div>' +
@@ -6226,6 +6231,8 @@ async function saveLecture(form) {
   if (!canManageLecture(s)) { toast('이 강의를 수정할 권한이 없습니다.', 'warn'); return; }
   var c = courseOfSession(s);
   var date = (form.querySelector('[name="date"]').value || '').trim();
+  var endDateIn = form.querySelector('[name="endDate"]');
+  var endDate = (endDateIn && endDateIn.value || '').trim() || date;
   var st = (form.querySelector('[name="startTime"]').value || '').trim();
   var en = (form.querySelector('[name="endTime"]').value || '').trim();
   var client = (form.querySelector('[name="client"]').value || '').trim();
@@ -6237,7 +6244,8 @@ async function saveLecture(form) {
   var own = isInstructor();
   if (own) { client = c ? c.client : client; round = num(s.round) || 1; insId = state.userId; }
   if (!date || !st || !en) { toast('날짜와 시작·종료 시간을 입력해 주세요.', 'warn'); return; }
-  if (en <= st) { toast('종료 시간은 시작 시간보다 늦어야 합니다.', 'warn'); return; }
+  if (endDate < date) { toast('종료일은 시작일과 같거나 뒤여야 합니다.', 'warn'); return; }
+  if (endDate === date && en <= st) { toast('종료 시간은 시작 시간보다 늦어야 합니다.', 'warn'); return; }
   if (!client) { toast('기업(고객)명을 입력해 주세요.', 'warn'); return; }
   var spaceInput = form.querySelector('[name="spaceUrl"]');
   var spaceUrl = spaceInput ? spaceInput.value.trim() : '';
@@ -6245,7 +6253,7 @@ async function saveLecture(form) {
   var ins = Store.get('instructors', insId);
   if (!ins) { toast('담당 강사를 선택해 주세요.', 'warn'); return; }
   var startISO = date + 'T' + st;
-  var endISO = date + 'T' + en;
+  var endISO = endDate + 'T' + en;
   try {
     await Store.upsert('sessions', Object.assign({}, s, {
       start: startISO, end: endISO, round: round,
@@ -10546,6 +10554,14 @@ function applyRoleChrome() {
 }
 
 function bindEvents() {
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.name !== 'date' || !t.form) { return; }
+    var endIn = t.form.querySelector('[name="endDate"]');
+    if (!endIn) { return; }
+    endIn.min = t.value || '';
+    if (!endIn.value || (t.value && endIn.value < t.value)) { endIn.value = t.value; }
+  });
   /* 교육생 관리 — 조 변경 */
   document.addEventListener('change', function (e) {
     var t = e.target;
