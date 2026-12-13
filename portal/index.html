@@ -1738,6 +1738,11 @@ form:has(select[name="kind"]):not(:has(option.opt-link:checked)) .f-link { displ
 .cell-pick { width: 40px; }
 .pick-box { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; cursor: pointer; }
 .pick-box input { width: 18px; height: 18px; cursor: pointer; }
+.cal-cell.sun .cal-date,.cal-cell.holiday .cal-date{color:#c0392b}
+.cal-cell.sat:not(.holiday) .cal-date{color:#0d7671}
+.cal-cell.holiday{background:#fff6f4}
+.cal-cell.today .cal-date{color:#0b3a2a}
+.cal-hol{display:block;font-size:10.5px;font-weight:800;color:#c0392b;line-height:1.25;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -4737,6 +4742,26 @@ function maskAccount(a) {
   if (!s) { return '–'; }
   return '***-**-' + s.slice(-4);
 }
+/* 대한민국 공휴일 (대체공휴일·선거일 포함). 정부가 임시공휴일을 정하면 여기에 한 줄 추가하세요. */
+var HOLIDAYS = {
+  '2026-01-01': '신정', '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴',
+  '2026-03-01': '삼일절', '2026-03-02': '대체공휴일', '2026-05-01': '노동절', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날',
+  '2026-05-25': '대체공휴일', '2026-06-03': '지방선거', '2026-06-06': '현충일', '2026-07-17': '제헌절', '2026-08-15': '광복절',
+  '2026-08-17': '대체공휴일', '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴',
+  '2026-10-03': '개천절', '2026-10-05': '대체공휴일', '2026-10-09': '한글날', '2026-12-25': '성탄절',
+  '2027-01-01': '신정', '2027-02-06': '설날 연휴', '2027-02-07': '설날', '2027-02-08': '설날 연휴',
+  '2027-02-09': '대체공휴일', '2027-03-01': '삼일절', '2027-05-01': '노동절', '2027-05-03': '대체공휴일', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날',
+  '2027-06-06': '현충일', '2027-07-17': '제헌절', '2027-07-19': '대체공휴일', '2027-08-15': '광복절', '2027-08-16': '대체공휴일', '2027-09-14': '추석 연휴',
+  '2027-09-15': '추석', '2027-09-16': '추석 연휴', '2027-10-03': '개천절', '2027-10-04': '대체공휴일',
+  '2027-10-09': '한글날', '2027-10-11': '대체공휴일', '2027-12-25': '성탄절', '2027-12-27': '대체공휴일',
+  '2028-01-01': '신정', '2028-01-26': '설날 연휴', '2028-01-27': '설날', '2028-01-28': '설날 연휴',
+  '2028-03-01': '삼일절', '2028-04-12': '국회의원선거', '2028-05-01': '노동절', '2028-05-02': '부처님오신날', '2028-05-05': '어린이날',
+  '2028-06-06': '현충일', '2028-07-17': '제헌절', '2028-08-15': '광복절', '2028-10-02': '추석 연휴', '2028-10-03': '추석·개천절',
+  '2028-10-04': '추석 연휴', '2028-10-05': '대체공휴일', '2028-10-09': '한글날', '2028-12-25': '성탄절'
+};
+function holidayOf(key) { return HOLIDAYS[key] || ''; }
+function holidayCls(d, key) { return (holidayOf(key) ? ' holiday' : '') + (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : ''); }
+function holidayTag(key) { var h = holidayOf(key); return h ? '<span class="cal-hol" title="' + esc(h) + '">' + esc(h) + '</span>' : ''; }
 function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function endOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999); }
 function daysBetween(a, b) { return Math.round((startOfDay(b) - startOfDay(a)) / 86400000); }
@@ -5583,7 +5608,7 @@ function calendarHTML(y, m) {
     var d = new Date(y, m, day);
     var key = tKey(d);
     var list = byKey[key] || [];
-    var cls = 'cal-cell' + (sameDay(d, today) ? ' today' : '') + (startOfDay(d) < startOfDay(today) ? ' past' : '');
+    var cls = 'cal-cell' + (sameDay(d, today) ? ' today' : '') + (startOfDay(d) < startOfDay(today) ? ' past' : '') + holidayCls(d, key);
     var chips = list.slice(0, 2).map(function (it) {
       var s = it.s;
       var c = courseOfSession(s);
@@ -5607,7 +5632,7 @@ function calendarHTML(y, m) {
     var more = list.length > 2 ? '<span class="more">+' + (list.length - 2) + '</span>' : '';
     html += '<div class="' + cls + '">' +
       '<button class="cal-date" type="button" data-action="calendar-day" data-date="' + key + '" ' +
-      'aria-label="' + esc(koreanDate(d) + ' 새 일정 등록') + '">' + day + '</button>' + chips + more + '</div>';
+      'aria-label="' + esc(koreanDate(d) + (holidayOf(key) ? ' ' + holidayOf(key) : '') + ' 새 일정 등록') + '">' + day + '</button>' + holidayTag(key) + chips + more + '</div>';
   }
   var tail = (7 - ((first.getDay() + days) % 7)) % 7;
   for (var t = 0; t < tail; t++) { html += '<div class="cal-cell blank" aria-hidden="true"></div>'; }
@@ -5805,10 +5830,10 @@ function renderAdminCalendar() {
         'aria-label="' + esc(koreanDate(d) + ' ' + adminCalTitle(s) + ' ' + when + ' ' + adminCalTeachers(s) + ' ' + stt.label) + '">' +
         '<b>' + esc(adminCalTitle(s)) + '</b><span class="cc-time">' + esc(when + ' · ' + adminCalTeachers(s)) + '</span></button>';
     }).join('');
-    var cls = 'cal-cell' + (sameDay(d, today) ? ' today' : '') + (startOfDay(d) < startOfDay(today) ? ' past' : '');
+    var cls = 'cal-cell' + (sameDay(d, today) ? ' today' : '') + (startOfDay(d) < startOfDay(today) ? ' past' : '') + holidayCls(d, key);
     cells += '<div class="' + cls + '">' + (canAdd
-      ? '<button class="cal-date" type="button" data-action="calendar-day" data-date="' + key + '" aria-label="' + esc(koreanDate(d) + ' 새 교육 등록') + '">' + day + '</button>'
-      : '<span class="cal-date">' + day + '</span>') + chips + '</div>';
+      ? '<button class="cal-date" type="button" data-action="calendar-day" data-date="' + key + '" aria-label="' + esc(koreanDate(d) + (holidayOf(key) ? ' ' + holidayOf(key) : '') + ' 새 교육 등록') + '">' + day + '</button>'
+      : '<span class="cal-date">' + day + '</span>') + holidayTag(key) + chips + '</div>';
   }
   var tail = (7 - ((first.getDay() + days) % 7)) % 7;
   for (var t = 0; t < tail; t++) { cells += '<div class="cal-cell blank" aria-hidden="true"></div>'; }
