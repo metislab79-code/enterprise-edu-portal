@@ -1735,6 +1735,9 @@ form:has(select[name="kind"]):not(:has(option.opt-link:checked)) .f-link { displ
 .group-chip{cursor:pointer;font:inherit;font-size:13px;font-weight:700;min-height:32px;border:1px solid transparent}
 .group-chip.on{border-color:#0f7a5a;box-shadow:0 0 0 2px rgba(15,122,90,.25)}
 .group-chip:focus-visible{outline:3px solid #0f7a5a;outline-offset:2px}
+.cell-pick { width: 40px; }
+.pick-box { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; cursor: pointer; }
+.pick-box input { width: 18px; height: 18px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1865,6 +1868,7 @@ form:has(select[name="kind"]):not(:has(option.opt-link:checked)) .f-link { displ
         <span class="card-note" id="course-role-note"></span>
         <span class="spacer"></span>
         <span class="badge badge-lock" id="course-lock-badge">🔒 링크 공유 금지</span>
+        <button class="btn btn-danger btn-sm" type="button" id="course-del-btn" data-action="course-delete" hidden disabled>선택 삭제</button>
         <button class="btn btn-primary btn-sm" type="button" id="course-new-btn">+ 과정 등록</button>
       </div>
       <form id="course-filters" class="filters" autocomplete="off">
@@ -2104,7 +2108,7 @@ form:has(select[name="kind"]):not(:has(option.opt-link:checked)) .f-link { displ
 <input type="file" id="material-file" hidden />
 <input type="file" id="receipt-multi-file" hidden multiple />
 
-<script src="config.js?v=20261213b"></script>
+<script src="config.js?v=20261213c"></script>
 <script src="assets/room3d.js"></script>
 <script src="assets/zip.js"></script>
 <script src="assets/voice-meeting.js"></script>
@@ -2571,6 +2575,9 @@ var USERS = {
     });
   });
 })();
+
+/* 데모 교육은 모두 비웁니다. 교육은 [+ 과정 등록]으로 직접 넣습니다. */
+['courses', 'sessions', 'assignments', 'receipts', 'materials', 'qa', 'attendance', 'groups', 'posts', 'polls', 'pollVotes', 'chat', 'botLogs', 'faqs', 'mailLogs'].forEach(function (k) { DEMO[k] = []; });
 
 /* ---------------------------------------------------------------------
    3. 어댑터 — 스네이크 케이스 / 한글 헤더를 표준 필드로 변환
@@ -3760,7 +3767,7 @@ function sessionsExpansionHTML(c) {
       (PERM.canManageSessions(c) ? '<button class="btn btn-sm" type="button" data-action="open-group" data-id="' + esc(s.id) + '">조 만들기</button>' : '') +
       '</div></div>';
   }).join('');
-  return '<tr class="sess-open"><td colspan="8"><div class="sess-wrap">' + cards +
+  return '<tr class="sess-open"><td colspan="' + (isAdmin() ? 9 : 8) + '"><div class="sess-wrap">' + cards +
     (PERM.canManageSessions(c) ? '<button class="btn btn-sm" type="button" data-action="open-session" data-id="' + esc(c.id) + '">+ 차수 추가</button>' : '') +
     '</div></td></tr>';
 }
@@ -3829,12 +3836,18 @@ function renderCourses() {
 
   var courses = filteredCourses();
   var conflicts = conflictCourseIds();
+  var pick = isAdmin();
+  if (!state.coursePicks) { state.coursePicks = {}; }
+  Object.keys(state.coursePicks).forEach(function (k) { if (!Store.get('courses', k)) { delete state.coursePicks[k]; } });
+  var delBtn = $('#course-del-btn');
+  if (delBtn) { delBtn.hidden = !pick; }
   $('#course-count').textContent = '총 ' + courses.length + '건' +
     (Store.list('courses').filter(canSeeCourse).length !== courses.length
       ? ' / ' + Store.list('courses').filter(canSeeCourse).length + '건 중 필터' : '');
 
   if (!courses.length) {
-    $('#course-table').innerHTML = '<div class="empty">조건에 맞는 교육이 없습니다. 필터를 초기화해 보세요.</div>';
+    $('#course-table').innerHTML = '<div class="empty">' + (Store.list('courses').filter(canSeeCourse).length ? '조건에 맞는 교육이 없습니다. 필터를 초기화해 보세요.' : '등록된 교육이 없습니다. [+ 과정 등록]으로 추가하세요.') + '</div>';
+    updateCoursePicks();
     return;
   }
 
@@ -3847,6 +3860,7 @@ function renderCourses() {
     if (leadBlocked(c)) { warn += '<span class="badge badge-danger badge-plain">주강사 0명</span> '; }
     if (conflicts[c.id]) { warn += '<span class="badge badge-warn badge-plain">일정 중복</span>'; }
     return '<tr class="row-click" tabindex="0" data-action="open-course" data-id="' + esc(c.id) + '">' +
+      (pick ? '<td class="cell-pick" data-label="선택"><label class="pick-box" data-action="course-pick"><input type="checkbox" class="course-pick" value="' + esc(c.id) + '"' + (state.coursePicks[c.id] ? ' checked' : '') + ' aria-label="' + esc(c.title) + ' 선택" /></label></td>' : '') +
       '<td data-label="과정"><div class="cell-title">' + esc(c.title) + (c.courseType === '장기' ? ' <span class="badge badge-info badge-plain">장기</span>' : '') + '</div><div class="cell-sub">' + esc(c.client) + ' · ' + esc(c.visibility) + '</div></td>' +
       '<td data-label="일정" class="cell-num">' + esc(fmtRange(c.start, c.end)) + '</td>' +
       '<td data-label="차수">' + sessionsCell(c) + '</td>' +
@@ -3860,9 +3874,66 @@ function renderCourses() {
 
   $('#course-table').innerHTML =
     '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+    (pick ? '<th scope="col" class="cell-pick"><label class="pick-box"><input type="checkbox" id="course-pick-all" aria-label="보이는 교육 전체 선택" /></label></th>' : '') +
     '<th scope="col">과정</th><th scope="col">일정</th><th scope="col">차수</th><th scope="col">상태</th>' +
     '<th scope="col">강사</th><th scope="col">영수증</th><th scope="col">경고</th><th scope="col"><span class="sr-only">동작</span></th>' +
     '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  updateCoursePicks();
+}
+
+/* 교육 목록 선택 삭제 (관리자) */
+function updateCoursePicks() {
+  var picks = state.coursePicks || {};
+  var n = Object.keys(picks).length;
+  var btn = $('#course-del-btn');
+  if (btn) {
+    btn.disabled = !n;
+    btn.removeAttribute('data-armed');
+    btn.textContent = n ? '선택 삭제 (' + n + ')' : '선택 삭제';
+  }
+  var all = $('#course-pick-all');
+  if (all) {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('#course-table .course-pick'));
+    var on = boxes.filter(function (b) { return b.checked; }).length;
+    all.checked = !!boxes.length && on === boxes.length;
+    all.indeterminate = on > 0 && on < boxes.length;
+  }
+}
+
+async function deletePickedCourses(btn) {
+  if (!isAdmin()) { toast('교육 삭제는 관리자만 할 수 있습니다.', 'warn'); return; }
+  var ids = Object.keys(state.coursePicks || {});
+  if (!ids.length) { toast('삭제할 교육을 먼저 선택해 주세요.', 'warn'); return; }
+  if (btn.getAttribute('data-armed') !== '1') {
+    btn.setAttribute('data-armed', '1');
+    btn.textContent = ids.length + '건 삭제 — 한 번 더 누르세요';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '삭제하는 중…';
+  try {
+    if (isRemote()) {
+      Store.seq++;
+      await Store.api({ action: 'deleteCourses', ids: ids });
+      Store.snapshot = '';
+      await Store.pull();
+    } else {
+      var sids = Store.list('sessions').filter(function (x) { return ids.indexOf(String(x.courseId)) !== -1; }).map(function (x) { return String(x.id); });
+      var tables = ['materials', 'groups', 'posts', 'qa', 'chat', 'polls', 'pollVotes', 'botLogs', 'faqs', 'attendance', 'mailLogs', 'receipts', 'assignments'];
+      for (var t = 0; t < tables.length; t++) {
+        var rows = Store.list(tables[t]).filter(function (r) { return sids.indexOf(String(r.sessionId)) !== -1 || ids.indexOf(String(r.courseId)) !== -1; });
+        for (var r = 0; r < rows.length; r++) { await Store.remove(tables[t], rows[r].id); }
+      }
+      for (var k = 0; k < sids.length; k++) { await Store.remove('sessions', sids[k]); }
+      for (var c = 0; c < ids.length; c++) { await Store.remove('courses', ids[c]); }
+    }
+    state.coursePicks = {};
+    renderAll();
+    toast('교육 ' + ids.length + '건을 삭제했습니다.', 'ok');
+  } catch (err) {
+    toast(err && err.message ? err.message : '삭제하지 못했습니다.', 'error');
+    updateCoursePicks();
+  }
 }
 
 /* --- 강사 · 영수증 --- */
@@ -10556,6 +10627,21 @@ function applyRoleChrome() {
 function bindEvents() {
   document.addEventListener('change', function (e) {
     var t = e.target;
+    if (!t || !t.classList) { return; }
+    if (!state.coursePicks) { state.coursePicks = {}; }
+    if (t.classList.contains('course-pick')) {
+      if (t.checked) { state.coursePicks[t.value] = true; } else { delete state.coursePicks[t.value]; }
+      updateCoursePicks();
+    } else if (t.id === 'course-pick-all') {
+      Array.prototype.slice.call(document.querySelectorAll('#course-table .course-pick')).forEach(function (b) {
+        b.checked = t.checked;
+        if (t.checked) { state.coursePicks[b.value] = true; } else { delete state.coursePicks[b.value]; }
+      });
+      updateCoursePicks();
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
     if (!t || t.name !== 'date' || !t.form) { return; }
     var endIn = t.form.querySelector('[name="endDate"]');
     if (!endIn) { return; }
@@ -10788,7 +10874,9 @@ function bindEvents() {
     var action = target.getAttribute('data-action');
     var id = target.getAttribute('data-id');
 
-    if (action === 'open-course') { e.preventDefault(); openCourse(id); }
+    if (action === 'course-pick') { return; }
+    else if (action === 'course-delete') { deletePickedCourses(target); }
+    else if (action === 'open-course') { e.preventDefault(); openCourse(id); }
     else if (action === 'close-modal') { closeModal(); }
     else if (action === 'go-tab') { goTab(target.getAttribute('data-tab')); }
     else if (action === 'view-receipts') { openReceipts(id); }
